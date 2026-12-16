@@ -1,4 +1,3 @@
-
 import type { Dispatch, SetStateAction } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { Subscription } from "../../../types/api";
@@ -35,7 +34,8 @@ const EditSubscriptionForm = ({
         showImage: subscription.showImage,
         billingCycle: subscription.billingCycle,
         customBillingInterval: subscription.customBillingInterval ?? undefined,
-        customBillingIntervalUnit: subscription.customBillingIntervalUnit ?? undefined,
+        customBillingIntervalUnit:
+          subscription.customBillingIntervalUnit ?? undefined,
         category: subscription.category,
         currency: subscription.currency,
         isFreeTrial: subscription.isFreeTrial,
@@ -144,7 +144,7 @@ const EditSubscriptionForm = ({
                   id="customBillingInterval"
                   type="number"
                   min="1"
-                  {...register("customBillingInterval")}
+                  {...register("customBillingInterval", { min: 1 })}
                   required
                 />
               </div>
