@@ -121,7 +121,7 @@ export const logout = async (req: Request, res: Response) => {
 
 export const refresh = async (req: Request, res: Response) => {
   const refreshToken = req.cookies.refreshToken;
-  if (!refreshToken || refreshToken.revokedAt !== null) {
+  if (!refreshToken) {
     return res.status(400).json({ error: "Session expired." });
   }
   const tokens = await db.orm.public.RefreshToken.where({
