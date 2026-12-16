@@ -92,7 +92,26 @@ export const login = async (req: Request, res: Response) => {
 };
 
 export const logout = async (req: Request, res: Response) => {
+  const { id: userId } = req.user;
+  const refreshToken = req.cookies.refreshToken;
+
+  const tokens = await db.orm.public.RefreshToken.where({
+    userId,
+    revokedAt: null,
+  }).all();
+
+  for (const token of tokens) {
+    const isTokenValid = await bcrypt.compare(refreshToken, token.tokenHash);
+    if (isTokenValid) {
+      await db.orm.public.RefreshToken.where({ id: token.id }).update({
+        revokedAt: new Date().toISOString(),
+      });
+      break;
+    }
+  }
+
   clearCookies(res);
+
   res.status(200).json({
     status: "success",
     data: null,
@@ -102,8 +121,8 @@ export const logout = async (req: Request, res: Response) => {
 
 export const refresh = async (req: Request, res: Response) => {
   const refreshToken = req.cookies.refreshToken;
-  if (!refreshToken) {
-    return res.status(400).json({ error: "No refresh token provided" });
+  if (!refreshToken || refreshToken.revokedAt !== null) {
+    return res.status(400).json({ error: "Session expired." });
   }
   const tokens = await db.orm.public.RefreshToken.where({
     revokedAt: null,
