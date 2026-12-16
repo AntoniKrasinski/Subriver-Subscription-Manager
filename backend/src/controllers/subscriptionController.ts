@@ -66,7 +66,7 @@ export const addSubscription = async (req: Request, res: Response) => {
   });
 };
 
-type SortBy = "price" | "name" | "nextPayment" | "billingCycle";
+type SortBy = "price" | "name" | "nextPayment";
 type SortOrder = "asc" | "desc";
 
 export const getSortedSubscriptions = async (req: Request, res: Response) => {

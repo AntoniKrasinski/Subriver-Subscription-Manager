@@ -14,7 +14,7 @@ router.post("/register", register);
 
 router.post("/login", login);
 
-router.post("/logout", logout);
+router.post("/logout",authMiddleware, logout);
 
 router.post("/refresh", refresh);
 
