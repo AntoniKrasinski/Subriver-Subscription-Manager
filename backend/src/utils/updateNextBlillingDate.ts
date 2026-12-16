@@ -78,6 +78,8 @@ export const updateBillings = async () => {
           nextBillingDate: getNextBillingDate(
             subscription.nextBillingDate,
             subscription.billingCycle,
+            subscription.customBillingInterval,
+            subscription.customBillingIntervalUnit
           ),
         });
       }
