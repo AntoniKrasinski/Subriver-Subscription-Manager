@@ -1,20 +1,23 @@
+export type BillingCycle = "weekly" | "monthly" | "yearly" | "custom";
 
+export type CustomBillingIntervalUnit = "day" | "week" | "month" | "year";
 
-export type Language = "pl" | "en";
-
-export type Theme = "light" | "dark";
+export type Currency = "pln" | "usd";
 
 export interface Subscription {
   id: string;
   userId: string;
   price: number;
   title: string;
+  showImage: boolean;
   category: string;
-  billingCycle: string;
+  billingCycle: BillingCycle;
+  customBillingInterval: number | null;
+  customBillingIntervalUnit: CustomBillingIntervalUnit | null;
+  isFreeTrial: boolean;
   nextBillingDate: string;
-  currency: string
+  currency: Currency;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
 }
-

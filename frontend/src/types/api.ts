@@ -8,11 +8,17 @@ export interface AuthResponse {
   user: User;
 }
 
-export type SortBy = "price" | "name" | "nextPayment" | "billingCycle";
+export type SortBy = "price" | "name" | "nextPayment";
 export type SortOrder = "asc" | "desc";
 
-type BillingCycle = "weekly" | "monthly" | "yearly" | "custom";
-type Currency = "pln" | "usd";
+export type BillingCycle = "weekly" | "monthly" | "yearly" | "custom";
+export type Currency = "pln" | "usd";
+
+export type CustomBillingIntervalUnit =
+  | "day"
+  | "week"
+  | "month"
+  | "year";
 
 export type SubscriptionCategory =
   | "Entertainment"
@@ -31,13 +37,13 @@ export interface Subscription {
   showImage: boolean;
   title: string;
   billingCycle: BillingCycle;
-  customBillingInterval?: number;
-  customBillingIntervalUnit?: "day" | "week" | "mounth" | "year";
-  category: SubscriptionCategory;
+  customBillingInterval: number | null;
+  customBillingIntervalUnit: CustomBillingIntervalUnit | null;
+  category: string;
   currency: Currency;
   isFreeTrial: boolean;
   nextBillingDate: string;
-  autopayment: boolean;
+  isActive: boolean;
 }
 
 export interface CreateSubscription {
@@ -45,13 +51,12 @@ export interface CreateSubscription {
   title: string;
   showImage: boolean;
   billingCycle: BillingCycle;
-  customBillingInterval?: number;
-  customBillingIntervalUnit?: "day" | "week" | "mounth" | "year";
-  category: SubscriptionCategory;
+  customBillingInterval?: number | null;
+  customBillingIntervalUnit?: CustomBillingIntervalUnit | null;
+  category: string;
   currency: Currency;
   isFreeTrial?: boolean;
-  nextBillingDate: string | null;
-  autopayment?: boolean;
+  nextBillingDate: string;
 }
 
 export interface UpdateSubscription {
@@ -59,24 +64,26 @@ export interface UpdateSubscription {
   title?: string;
   showImage?: boolean;
   billingCycle?: BillingCycle;
+  customBillingInterval?: number | null;
+  customBillingIntervalUnit?: CustomBillingIntervalUnit | null;
   category?: string;
   currency?: Currency;
   isFreeTrial?: boolean;
-  nextBillingDate?: string | null;
-  autopayment?: boolean;
+  nextBillingDate?: string;
+  isActive?: boolean;
 }
 
 export interface UserPreferences {
   currency: Currency;
   language: string;
-  monthlyBudget: number;
+  monthlyBudget: number | null;
   emailNotifications: boolean;
   theme: string;
   timezone: string;
 }
 
 export interface SubscriptionsStats {
-  activeSubscriptionsCount: string;
+  activeSubscriptionsCount: number;
   thisMonthSpending: string;
   monthlySpending: string;
   yearlySpending: string;
