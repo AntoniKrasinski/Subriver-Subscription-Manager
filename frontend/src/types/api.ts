@@ -1,3 +1,4 @@
+
 export interface User {
   id: string;
   name: string;
@@ -39,7 +40,7 @@ export interface Subscription {
   billingCycle: BillingCycle;
   customBillingInterval: number | null;
   customBillingIntervalUnit: CustomBillingIntervalUnit | null;
-  category: string;
+  category: SubscriptionCategory;
   currency: Currency;
   isFreeTrial: boolean;
   nextBillingDate: string;
@@ -53,7 +54,7 @@ export interface CreateSubscription {
   billingCycle: BillingCycle;
   customBillingInterval?: number | null;
   customBillingIntervalUnit?: CustomBillingIntervalUnit | null;
-  category: string;
+  category: SubscriptionCategory;
   currency: Currency;
   isFreeTrial?: boolean;
   nextBillingDate: string;
@@ -66,7 +67,7 @@ export interface UpdateSubscription {
   billingCycle?: BillingCycle;
   customBillingInterval?: number | null;
   customBillingIntervalUnit?: CustomBillingIntervalUnit | null;
-  category?: string;
+  category?: SubscriptionCategory;
   currency?: Currency;
   isFreeTrial?: boolean;
   nextBillingDate?: string;

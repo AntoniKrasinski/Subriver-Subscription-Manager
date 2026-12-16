@@ -1,9 +1,9 @@
-
 import { ChevronsUpDown } from "lucide-react";
 import EditSubscriptionButton from "./EditSubscriptionButton";
 import ShowLogo from "./ShowLogo";
 import { getDaysUntil } from "../../../utils/getDaysUntl";
 import type { SortBy, Subscription } from "../../../types/api";
+import { subscriptionCategories } from "../../../lib/subscriptionCategories";
 
 type Props = {
   subscriptions: Subscription[];
@@ -44,10 +44,7 @@ const DesktopSubscriptionsTable = ({
         <thead>
           <tr>
             {columns.map((column) => (
-              <th
-                key={column.label}
-                className="px-3 pb-3 text-left"
-              >
+              <th key={column.label} className="px-3 pb-3 text-left">
                 {column.value ? (
                   <button
                     type="button"
@@ -59,9 +56,7 @@ const DesktopSubscriptionsTable = ({
                     <ChevronsUpDown
                       size={sortBy === column.value ? 16 : 14}
                       className={
-                        sortBy === column.value
-                          ? "text-primary"
-                          : "text-black"
+                        sortBy === column.value ? "text-primary" : "text-black"
                       }
                     />
                   </button>
@@ -96,7 +91,12 @@ const DesktopSubscriptionsTable = ({
               </td>
 
               <td className="px-3">
-                <span className="badge rounded-xl bg-primary-soft px-2 py-1 text-primary-strong">
+                <span
+                  className={`badge rounded-xl px-2 py-1 text-primary-strong`}
+                  style={{
+                    backgroundColor: `${subscriptionCategories[subscription.category]}40`,
+                  }}
+                >
                   {subscription.category}
                 </span>
               </td>
@@ -105,9 +105,7 @@ const DesktopSubscriptionsTable = ({
                 {subscription.price} {subscription.currency}
               </td>
 
-              <td className="px-3">
-                {getBillingCycle(subscription)}
-              </td>
+              <td className="px-3">{getBillingCycle(subscription)}</td>
 
               <td className="px-3">
                 <span className="text-text-muted">

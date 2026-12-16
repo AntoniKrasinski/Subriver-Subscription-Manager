@@ -4,6 +4,7 @@ import EditSubscriptionButton from "./EditSubscriptionButton";
 import ShowLogo from "./ShowLogo";
 import { getDaysUntil } from "../../../utils/getDaysUntl";
 import type { SortBy, SortOrder, Subscription } from "../../../types/api";
+import { subscriptionCategories } from "../../../lib/subscriptionCategories";
 
 type Props = {
   subscriptions: Subscription[];
@@ -107,7 +108,10 @@ const MobileSubscriptionsList = ({
           </div>
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-            <span className="rounded-xl bg-primary-soft px-2 py-1 text-xs text-primary-strong">
+            <span className="rounded-xl px-2 py-1 text-xs text-primary-strong"
+                              style={{
+                                backgroundColor: `${subscriptionCategories[subscription.category]}40`,
+                              }}>
               {subscription.category}
             </span>
 
