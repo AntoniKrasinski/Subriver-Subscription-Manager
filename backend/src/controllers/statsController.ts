@@ -110,15 +110,14 @@ export const getSubscriptionsStats = async (req: Request, res: Response) => {
     0,
   );
 
-  const paidInThisMounth = await db.orm.public.SubscriptionsHistory.include(
-    "subscription",
-    (s) => s.where({ userId: user.id }),
-  )
-    .where(
-      (h) =>
-        h.billingDate.gte(startOfMonth) && h.billingDate.lt(startOfNextMonth),
-    )
+  // Payments already made this month (from billing history)
+  const paidInThisMounth = await db.orm.public.SubscriptionsHistory.where({
+    userId: user.id,
+  })
+    .where((h) => h.billingDate.gte(startOfMonth))
+    .where((h) => h.billingDate.lt(startOfNextMonth))
     .all();
+
   const paidInThisMounthWithUserCurrency = await currencyExchange(
     paidInThisMounth,
     user.id,
