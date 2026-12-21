@@ -4,6 +4,10 @@ export const api = axios.create({
   withCredentials: true,
 });
 
+// Shared by every request that fails with 401 at the same time, so the
+// refresh token is rotated only once instead of once per request.
+let refreshPromise: Promise<void> | null = null;
+
 // RefreshToken creates new jwt when req fails
 api.interceptors.response.use(
   (response) => {
@@ -11,13 +15,20 @@ api.interceptors.response.use(
   },
   async (error) => {
     const status = error.response?.status;
+    const isRefreshCall = error.config?.url?.includes("auth/refresh");
 
-    if (status !== 401 || error.config._retry) {
+    if (status !== 401 || error.config._retry || isRefreshCall) {
       return Promise.reject(error);
     }
     try {
       error.config._retry = true;
-      await api.post("/auth/refresh");
+      refreshPromise ??= api
+        .post("/auth/refresh")
+        .then(() => undefined)
+        .finally(() => {
+          refreshPromise = null;
+        });
+      await refreshPromise;
     } catch (error) {
       return Promise.reject(error);
     }

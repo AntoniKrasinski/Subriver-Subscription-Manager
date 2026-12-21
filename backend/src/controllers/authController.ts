@@ -1,7 +1,7 @@
 import { db } from "../prisma/db.ts";
 import bcrypt from "bcryptjs";
 import { generateJWT } from "../utils/generateJWT.ts";
-import { generateRT } from "../utils/generateRT.ts";
+import { generateRT, findRefreshToken } from "../utils/generateRT.ts";
 import { type Response, type Request } from "express";
 
 export const clearCookies = (res: Response) => {
@@ -92,22 +92,12 @@ export const login = async (req: Request, res: Response) => {
 };
 
 export const logout = async (req: Request, res: Response) => {
-  const { id: userId } = req.user;
-  const refreshToken = req.cookies.refreshToken;
+  const tokenRecord = await findRefreshToken(req.cookies.refreshToken);
 
-  const tokens = await db.orm.public.RefreshToken.where({
-    userId,
-    revokedAt: null,
-  }).all();
-
-  for (const token of tokens) {
-    const isTokenValid = await bcrypt.compare(refreshToken, token.tokenHash);
-    if (isTokenValid) {
-      await db.orm.public.RefreshToken.where({ id: token.id }).update({
-        revokedAt: new Date().toISOString(),
-      });
-      break;
-    }
+  if (tokenRecord && tokenRecord.revokedAt === null) {
+    await db.orm.public.RefreshToken.where({ id: tokenRecord.id }).update({
+      revokedAt: new Date().toISOString(),
+    });
   }
 
   clearCookies(res);
@@ -124,30 +114,18 @@ export const refresh = async (req: Request, res: Response) => {
   if (!refreshToken) {
     return res.status(400).json({ error: "Session expired." });
   }
-  const tokens = await db.orm.public.RefreshToken.where({
-    revokedAt: null,
-  }).all();
 
-  let tokenRecord = null;
+  const tokenRecord = await findRefreshToken(refreshToken);
 
-  for (const token of tokens) {
-    const isTokenValid = await bcrypt.compare(refreshToken, token.tokenHash);
-    if (isTokenValid) {
-      tokenRecord = token;
-      break;
-    }
-  }
-
-  if (!refreshToken || !tokenRecord) {
+  if (!tokenRecord) {
     clearCookies(res);
     return res.status(400).json({ error: "Session expired." });
   }
 
   const isRevoked = tokenRecord.revokedAt !== null;
   const isExpired = new Date(tokenRecord.expiresAt) <= new Date();
-  const validToken = tokenRecord?.tokenHash;
 
-  if (!validToken || isRevoked || isExpired) {
+  if (isRevoked || isExpired) {
     clearCookies(res);
     return res.status(400).json({ error: "Session expired." });
   }
