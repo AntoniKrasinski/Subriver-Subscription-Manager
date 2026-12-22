@@ -5,6 +5,8 @@ import {
   getPreferences,
   editPreferences,
 } from "../controllers/preferencesController";
+import { validate } from "../middleware/validateMiddleware";
+import { preferencesSchema } from "../schemas/preferencesSchemas";
 
 const router = e.Router();
 
@@ -12,8 +14,8 @@ router.use(authMiddleware);
 
 router.get("/", getPreferences);
 
-router.post("/", setPreferences);
+router.post("/", validate({ body: preferencesSchema }), setPreferences);
 
-router.patch("/", editPreferences);
+router.patch("/", validate({ body: preferencesSchema }), editPreferences);
 
 export default router;

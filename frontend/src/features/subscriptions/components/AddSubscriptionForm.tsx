@@ -145,7 +145,7 @@ const AddSubscriptionForm = ({
                 >
                   Billing Interval
                 </label>
-                <input type="number" required min={1} {...register("customBillingInterval", {min: 1})}/>
+                <input type="number" required min={1} max={100} {...register("customBillingInterval", { min: 1, max: 100, valueAsNumber: true })}/>
               </div>
 
               <div className="formField">

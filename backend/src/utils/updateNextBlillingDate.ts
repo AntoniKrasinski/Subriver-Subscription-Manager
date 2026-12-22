@@ -23,7 +23,11 @@ const getNextBillingDate = (
       break;
 
     case "custom":
-      if (!customBillingInterval || !customBillingIntervalUnit) {
+      if (
+        !customBillingInterval ||
+        customBillingInterval < 1 ||
+        !customBillingIntervalUnit
+      ) {
         throw new Error("Missing custom billing interval.");
       }
 
@@ -61,9 +65,11 @@ export const updateBillings = async () => {
     s.nextBillingDate.lte(today),
   ).all();
 
-  await db.transaction(async (tx) => {
+  // One transaction per subscription: an invalid row is rolled back and
+  // skipped instead of stopping the billing of every row after it.
+  for (const subscription of outDateBillings) {
     try {
-      for (const subscription of outDateBillings) {
+      await db.transaction(async (tx) => {
         await tx.orm.public.SubscriptionsHistory.create({
           billingDate: subscription.nextBillingDate,
           currency: subscription.currency,
@@ -82,9 +88,11 @@ export const updateBillings = async () => {
             subscription.customBillingIntervalUnit
           ),
         });
-      }
+      });
     } catch (error) {
-      console.log("Error while updating next billing date of subscription.");
+      console.log(
+        `Error while updating next billing date of subscription ${subscription.id}.`,
+      );
     }
-  });
+  }
 };

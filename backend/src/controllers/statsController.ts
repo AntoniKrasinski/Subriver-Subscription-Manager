@@ -41,6 +41,8 @@ export const getSubscriptionsStats = async (req: Request, res: Response) => {
         const interval = subscription.customBillingInterval!;
         const unit = subscription.customBillingIntervalUnit!;
 
+        if (!interval || interval < 1 || !unit) return total;
+
         const customBillingCounting = () => {
           switch (unit) {
             case "day":
@@ -144,6 +146,8 @@ export const getSubscriptionsStats = async (req: Request, res: Response) => {
           const interval = subscription.customBillingInterval!;
           const unit = subscription.customBillingIntervalUnit!;
 
+          if (!interval || interval < 1 || !unit) return total;
+
           let paymentsPerYear = 0;
 
           switch (unit) {
@@ -241,6 +245,8 @@ export const getCategoriesStats = async (req: Request, res: Response) => {
         case "custom": {
           const interval = customBillingInterval!;
           const unit = customBillingIntervalUnit!;
+
+          if (!interval || interval < 1 || !unit) return acc;
 
           let paymentsPerYear = 0;
 

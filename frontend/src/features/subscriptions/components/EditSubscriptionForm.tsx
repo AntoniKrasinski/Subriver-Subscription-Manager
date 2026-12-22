@@ -144,7 +144,12 @@ const EditSubscriptionForm = ({
                   id="customBillingInterval"
                   type="number"
                   min="1"
-                  {...register("customBillingInterval", { min: 1 })}
+                  max="100"
+                  {...register("customBillingInterval", {
+                    min: 1,
+                    max: 100,
+                    valueAsNumber: true,
+                  })}
                   required
                 />
               </div>
