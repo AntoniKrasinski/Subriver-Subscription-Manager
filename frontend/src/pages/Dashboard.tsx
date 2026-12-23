@@ -34,7 +34,7 @@ const Dashboard = () => {
             <div className="grid grid-cols-2 gap-3 md:gap-6 xl:grid-cols-4">
               <SmallCard
                 title="Total Subscriptions"
-                data={stats.data.activeSubscriptionsCount}
+                data={stats.data.activeSubscriptionsCount.toString()}
                 subTitle="Active subscriptions"
                 iconClassName="bg-[#DDF3F5] text-[#0B7A85]"
               >
@@ -85,7 +85,6 @@ const Dashboard = () => {
               </Card>
 
               <CardChartSpendingByCategirues />
-
             </div>
           </>
         ) : (

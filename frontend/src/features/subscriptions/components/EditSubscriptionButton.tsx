@@ -1,4 +1,3 @@
-import React from "react";
 import EditSubscriptionForm from "./EditSubscriptionForm";
 import { useState } from "react";
 import type { Subscription } from "../../../types/api";

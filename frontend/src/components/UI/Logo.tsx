@@ -1,4 +1,3 @@
-import React from "react";
 import logo from "../../assets/logoSubRiver.png";
 const Logo = () => {
   return (

@@ -1,4 +1,3 @@
-import React from "react";
 import { useLogout } from "../../../lib/auth";
 import { useNavigate } from "react-router";
 

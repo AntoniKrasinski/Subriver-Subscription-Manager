@@ -1,5 +1,3 @@
-import React from "react";
-
 type ToggleProps<T extends string> = {
   options: [T, T];
   value: T;
