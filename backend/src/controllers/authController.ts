@@ -66,9 +66,7 @@ export const login = async (req: Request, res: Response) => {
   const { email, password } = req.body;
   const user = await db.orm.public.User.where({ email: email }).first();
   if (!user) {
-    return res
-      .status(401)
-      .json({ error: "User with this email does not exists." });
+    return res.status(401).json({ error: "Invalid email or password." });
   }
   const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
 
