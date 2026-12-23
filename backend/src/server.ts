@@ -6,7 +6,7 @@ import statsRoutes from "./routes/statsRouter.ts";
 import accountRoutes from "./routes/accountRouter.ts";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import { db } from "./prisma/db.ts";
+import { errorHandlerMiddleware } from "./middleware/errorHandlerMiddleware.ts";
 //jobs
 import "./jobs/dailyJobs.ts";
 
@@ -28,3 +28,9 @@ app.use("/subscriptions", subscriptionRoutes);
 app.use("/preferences", preferencesRoutes);
 app.use("/stats", statsRoutes);
 app.use("/account", accountRoutes);
+
+//Global error handling
+app.use((req, res) => {
+  res.status(404).json({ error: "Not found." });
+});
+app.use(errorHandlerMiddleware);
