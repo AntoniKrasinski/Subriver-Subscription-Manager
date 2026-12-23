@@ -1,7 +1,4 @@
 import { db } from "../prisma/db.ts";
-import bcrypt from "bcryptjs";
-import { generateJWT } from "../utils/generateJWT.ts";
-import { generateRT } from "../utils/generateRT.ts";
 import { type Response, type Request } from "express";
 import { clearCookies } from "./authController.ts";
 

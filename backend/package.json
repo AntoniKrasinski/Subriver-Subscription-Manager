@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "nodemon --exec tsx src/server.ts",
     "contract:emit": "prisma contract emit",
-    "seed:subscriptions": "tsx src/prisma/seed.ts"
+    "seed:subscriptions": "tsx src/prisma/seed.ts",
+    "test": "node --experimental-vm-modules --no-warnings=ExperimentalWarning node_modules/jest/bin/jest.js"
   },
   "keywords": [],
   "author": "",
@@ -27,12 +28,16 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@jest/globals": "^30.5.2",
     "@prisma/cli-engine": "^0.4.0",
+    "@swc/core": "^1.16.32",
+    "@swc/jest": "^0.2.39",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.1",
+    "jest": "^30.5.2",
     "prisma": "^8.0.0-rc.15",
     "ts-node": "^10.9.2",
     "tsx": "^4.23.13",
