@@ -5,6 +5,8 @@ export const errorHandlerMiddleware = (
   res: Response,
   next: NextFunction,
 ) => {
+  if (res.headersSent) return next(err);
+  
   if (err.status >= 400 && err.status < 500) {
     return res.status(err.status).json({ error: "Invalid request." });
   }
