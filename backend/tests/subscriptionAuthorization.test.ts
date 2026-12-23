@@ -16,8 +16,10 @@ const { deleteSubscription, editSubscription, getAllSubscriptions } =
   await import("../src/controllers/subscriptionController.ts");
 
 const SUBSCRIPTION_ID = "cccccccc-0000-4000-8000-000000000003";
-const subscriptionOfB = { id: SUBSCRIPTION_ID, userId: USER_B.id };
-const subscriptionOfA = { id: SUBSCRIPTION_ID, userId: USER_A.id };
+// A future billing date, so editing doesn't also bill the subscription.
+const nextBillingDate = "2999-01-01";
+const subscriptionOfB = { id: SUBSCRIPTION_ID, userId: USER_B.id, nextBillingDate };
+const subscriptionOfA = { id: SUBSCRIPTION_ID, userId: USER_A.id, nextBillingDate };
 
 const request = (user: typeof USER_A, body: object = {}) =>
   ({ user, params: { id: SUBSCRIPTION_ID }, body }) as any;

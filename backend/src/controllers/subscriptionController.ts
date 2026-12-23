@@ -3,6 +3,7 @@ import { type Request, type Response } from "express";
 import { Char } from "@prisma/orm-postgres/target/codec-types";
 import axios from "axios";
 import { currencyExchange } from "../utils/currencyExchange.ts";
+import { billSubscription } from "../utils/updateNextBlillingDate.ts";
 
 interface SubscriptionParams {
   id: Char<36>;
@@ -25,9 +26,10 @@ export const addSubscription = async (req: Request, res: Response) => {
     nextBillingDate,
   } = req.body;
   const { user } = req;
+  let billedNextBillingDate: string;
 
   try {
-    await db.orm.public.Subscription.create({
+    const subscription = await db.orm.public.Subscription.create({
       userId: user.id,
       showImage,
       price,
@@ -40,6 +42,7 @@ export const addSubscription = async (req: Request, res: Response) => {
       isFreeTrial,
       nextBillingDate,
     });
+    billedNextBillingDate = await billSubscription(subscription);
   } catch (error) {
     console.log(error);
     return res.status(400).json({
@@ -60,7 +63,7 @@ export const addSubscription = async (req: Request, res: Response) => {
         category,
         currency,
         isFreeTrial,
-        nextBillingDate,
+        nextBillingDate: billedNextBillingDate,
       },
     },
   });
@@ -227,6 +230,12 @@ export const editSubscription = async (
     isFreeTrial,
     nextBillingDate,
   });
+
+  const updatedSubscription = await db.orm.public.Subscription.where({
+    id: req.params.id,
+  }).first();
+  await billSubscription(updatedSubscription!);
+
   res
     .status(200)
     .json({ status: "success", message: "Subscription successfully updated." });

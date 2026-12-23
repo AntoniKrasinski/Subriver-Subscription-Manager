@@ -1,5 +1,5 @@
 import { db } from "../prisma/db";
-import { Char } from "@prisma/orm-postgres/target/codec-types";
+import type { Models } from "../prisma/contract.d";
 
 const getNextBillingDate = (
   billingDate: string,
@@ -58,6 +58,52 @@ const getNextBillingDate = (
   return nextBilling.toISOString();
 };
 
+type BillableSubscription = Pick<
+  Models.public_Subscription,
+  | "id"
+  | "userId"
+  | "price"
+  | "currency"
+  | "billingCycle"
+  | "customBillingInterval"
+  | "customBillingIntervalUnit"
+  | "nextBillingDate"
+>;
+
+// Saves every payment that is already due to the billing history and moves
+// nextBillingDate forward until it is in the future. Returns the new date.
+export const billSubscription = async (subscription: BillableSubscription) => {
+  const now = new Date();
+  let billingDate = subscription.nextBillingDate;
+
+  if (new Date(billingDate) > now) return billingDate;
+
+  await db.transaction(async (tx) => {
+    while (new Date(billingDate) <= now) {
+      await tx.orm.public.SubscriptionsHistory.create({
+        billingDate,
+        currency: subscription.currency,
+        price: subscription.price,
+        subscriptionId: subscription.id,
+        userId: subscription.userId,
+      });
+
+      billingDate = getNextBillingDate(
+        billingDate,
+        subscription.billingCycle,
+        subscription.customBillingInterval,
+        subscription.customBillingIntervalUnit,
+      );
+    }
+
+    await tx.orm.public.Subscription.where({ id: subscription.id }).update({
+      nextBillingDate: billingDate,
+    });
+  });
+
+  return billingDate;
+};
+
 export const updateBillings = async () => {
   const today = new Date().toISOString();
 
@@ -69,26 +115,7 @@ export const updateBillings = async () => {
   // skipped instead of stopping the billing of every row after it.
   for (const subscription of outDateBillings) {
     try {
-      await db.transaction(async (tx) => {
-        await tx.orm.public.SubscriptionsHistory.create({
-          billingDate: subscription.nextBillingDate,
-          currency: subscription.currency,
-          price: subscription.price,
-          subscriptionId: subscription.id as Char<36>,
-          userId: subscription.userId as Char<36>,
-        });
-
-        await tx.orm.public.Subscription.where({
-          id: subscription.id as Char<36>,
-        }).update({
-          nextBillingDate: getNextBillingDate(
-            subscription.nextBillingDate,
-            subscription.billingCycle,
-            subscription.customBillingInterval,
-            subscription.customBillingIntervalUnit
-          ),
-        });
-      });
+      await billSubscription(subscription);
     } catch (error) {
       console.log(
         `Error while updating next billing date of subscription ${subscription.id}.`,
