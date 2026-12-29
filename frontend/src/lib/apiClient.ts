@@ -8,6 +8,9 @@ export const api = axios.create({
 // refresh token is rotated only once instead of once per request.
 let refreshPromise: Promise<void> | null = null;
 
+// A 401 from these means wrong credentials or no session, not an expired jwt.
+const noRefreshURLs = ["auth/login", "auth/register", "auth/refresh"];
+
 // RefreshToken creates new jwt when req fails
 api.interceptors.response.use(
   (response) => {
@@ -15,9 +18,11 @@ api.interceptors.response.use(
   },
   async (error) => {
     const status = error.response?.status;
-    const isRefreshCall = error.config?.url?.includes("auth/refresh");
+    const skipRefresh = noRefreshURLs.some((url) =>
+      error.config?.url?.includes(url),
+    );
 
-    if (status !== 401 || error.config._retry || isRefreshCall) {
+    if (status !== 401 || error.config._retry || skipRefresh) {
       return Promise.reject(error);
     }
     try {
@@ -32,7 +37,6 @@ api.interceptors.response.use(
     } catch (error) {
       return Promise.reject(error);
     }
-    console.log("jwt refreshed!!!!");
     return api.request(error.config);
   },
 );
