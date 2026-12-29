@@ -44,7 +44,7 @@ const Dashboard = () => {
                 title="This Month Costs"
                 data={`${stats.data.thisMonthSpending}`}
                 unit={preferences.data.currency}
-                subTitle="Spent so far this month"
+                subTitle="Total for this month"
                 iconClassName="bg-primary-soft text-primary"
               >
                 <Wallet size={18} />
