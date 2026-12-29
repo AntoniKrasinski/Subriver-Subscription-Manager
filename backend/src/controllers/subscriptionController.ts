@@ -127,7 +127,6 @@ export const getSortedSubscriptions = async (req: Request, res: Response) => {
       });
       break;
     }
-
   }
 
   res.status(200).json({
@@ -150,7 +149,26 @@ export const getAllSubscriptions = async (req: Request, res: Response) => {
 export const getSubscription = async (
   req: Request<SubscriptionParams>,
   res: Response,
-) => {};
+) => {
+  const userId = req.user.id;
+  const subscriptionId = req.params.id;
+
+  const subscription = await db.orm.public.Subscription.where({
+    id: subscriptionId,
+  }).first();
+
+  if (!subscription) {
+    return res.status(404).json({ error: "Subscription not found." });
+  }
+
+  if (subscription.userId !== userId) {
+    return res
+      .status(403)
+      .json({ error: "Not allowed to view this subscription" });
+  }
+
+  res.status(200).json({ status: "success", data: { subscription } });
+};
 
 export const deleteSubscription = async (
   req: Request<SubscriptionParams>,
