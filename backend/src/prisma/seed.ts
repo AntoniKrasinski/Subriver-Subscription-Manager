@@ -4,7 +4,7 @@ import { billSubscription } from "../utils/updateNextBlillingDate.ts";
 
 // Creates a demo account with some subscriptions. Running it again
 // removes the demo account first, so it always starts from the same data.
-// Run with: npm run seed:subscriptions
+// Run with: npm run seed
 
 const DEMO_EMAIL = "demo@example.com";
 const DEMO_PASSWORD = "Password123";

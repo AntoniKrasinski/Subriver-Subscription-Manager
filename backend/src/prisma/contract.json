@@ -243,6 +243,13 @@
                   "plane": "domain"
                 }
               },
+              "billingDay": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "category": {
                 "nullable": false,
                 "type": {
@@ -375,6 +382,9 @@
               "fields": {
                 "billingCycle": {
                   "column": "billingCycle"
+                },
+                "billingDay": {
+                  "column": "billingDay"
                 },
                 "category": {
                   "column": "category"
@@ -883,6 +893,11 @@
                     "plane": "storage"
                   }
                 },
+                "billingDay": {
+                  "codecId": "pg/int4@1",
+                  "nativeType": "int4",
+                  "nullable": true
+                },
                 "category": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -1284,7 +1299,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "412db71c687924027fb0bc00482782139db65ad13d158a5eedb9c9b278d95949"
+    "storageHash": "cbd16fe19b3d8e7474b8a2af2b52d2d0792437bf018fe546785d43792e373734"
   },
   "execution": {
     "executionHash": "ec16d72bbe697cfe4effb11316cd1112ce14e58e70681c51a3be4db129c65a00",

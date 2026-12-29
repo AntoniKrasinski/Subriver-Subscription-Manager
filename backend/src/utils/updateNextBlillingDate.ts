@@ -1,13 +1,30 @@
 import { db } from "../prisma/db";
 import type { Models } from "../prisma/contract.d";
 
+// Moves the date by whole months and sets it to `billingDay`, or to the last
+// day of the month when the month is shorter (31 Jan -> 28 Feb -> 31 Mar).
+export const addMonths = (date: Date, months: number, billingDay: number) => {
+  const result = new Date(date);
+  // Go to the 1st first, so setUTCMonth can't overflow into the next month.
+  result.setUTCDate(1);
+  result.setUTCMonth(result.getUTCMonth() + months);
+
+  const lastDayOfMonth = new Date(
+    Date.UTC(result.getUTCFullYear(), result.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  result.setUTCDate(Math.min(billingDay, lastDayOfMonth));
+
+  return result;
+};
+
 const getNextBillingDate = (
   billingDate: string,
+  billingDay: number,
   billingCycle: string,
   customBillingInterval?: number | null,
   customBillingIntervalUnit?: string | null,
 ) => {
-  const nextBilling = new Date(billingDate);
+  let nextBilling = new Date(billingDate);
 
   switch (billingCycle) {
     case "weekly":
@@ -15,11 +32,11 @@ const getNextBillingDate = (
       break;
 
     case "monthly":
-      nextBilling.setMonth(nextBilling.getMonth() + 1);
+      nextBilling = addMonths(nextBilling, 1, billingDay);
       break;
 
     case "yearly":
-      nextBilling.setFullYear(nextBilling.getFullYear() + 1);
+      nextBilling = addMonths(nextBilling, 12, billingDay);
       break;
 
     case "custom":
@@ -43,12 +60,18 @@ const getNextBillingDate = (
           break;
 
         case "month":
-          nextBilling.setMonth(nextBilling.getMonth() + customBillingInterval);
+          nextBilling = addMonths(
+            nextBilling,
+            customBillingInterval,
+            billingDay,
+          );
           break;
 
         case "year":
-          nextBilling.setFullYear(
-            nextBilling.getFullYear() + customBillingInterval,
+          nextBilling = addMonths(
+            nextBilling,
+            customBillingInterval * 12,
+            billingDay,
           );
           break;
       }
@@ -68,6 +91,7 @@ type BillableSubscription = Pick<
   | "customBillingInterval"
   | "customBillingIntervalUnit"
   | "nextBillingDate"
+  | "billingDay"
 >;
 
 // Saves every payment that is already due to the billing history and moves
@@ -77,6 +101,9 @@ export const billSubscription = async (subscription: BillableSubscription) => {
   let billingDate = subscription.nextBillingDate;
 
   if (new Date(billingDate) > now) return billingDate;
+
+  const billingDay =
+    subscription.billingDay ?? new Date(billingDate).getUTCDate();
 
   await db.transaction(async (tx) => {
     while (new Date(billingDate) <= now) {
@@ -90,6 +117,7 @@ export const billSubscription = async (subscription: BillableSubscription) => {
 
       billingDate = getNextBillingDate(
         billingDate,
+        billingDay,
         subscription.billingCycle,
         subscription.customBillingInterval,
         subscription.customBillingIntervalUnit,
@@ -98,6 +126,7 @@ export const billSubscription = async (subscription: BillableSubscription) => {
 
     await tx.orm.public.Subscription.where({ id: subscription.id }).update({
       nextBillingDate: billingDate,
+      billingDay,
     });
   });
 
@@ -111,8 +140,6 @@ export const updateBillings = async () => {
     s.nextBillingDate.lte(today),
   ).all();
 
-  // One transaction per subscription: an invalid row is rolled back and
-  // skipped instead of stopping the billing of every row after it.
   for (const subscription of outDateBillings) {
     try {
       await billSubscription(subscription);

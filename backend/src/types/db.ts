@@ -16,6 +16,7 @@ export interface Subscription {
   customBillingIntervalUnit: CustomBillingIntervalUnit | null;
   isFreeTrial: boolean;
   nextBillingDate: string;
+  billingDay: number | null;
   currency: Currency;
   isActive: boolean;
   createdAt: string;

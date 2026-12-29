@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'412db71c687924027fb0bc00482782139db65ad13d158a5eedb9c9b278d95949'>;
+  StorageHashBase<'cbd16fe19b3d8e7474b8a2af2b52d2d0792437bf018fe546785d43792e373734'>;
 export type ExecutionHash =
   ExecutionHashBase<'ec16d72bbe697cfe4effb11316cd1112ce14e58e70681c51a3be4db129c65a00'>;
 export type ProfileHash =
@@ -270,6 +270,7 @@ export type FieldOutputTypes = {
       readonly customBillingIntervalUnit: 'day' | 'week' | 'month' | 'year' | null;
       readonly isFreeTrial: CodecTypes['pg/bool@1']['output'];
       readonly nextBillingDate: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly billingDay: CodecTypes['pg/int4@1']['output'] | null;
       readonly currency: CodecTypes['pg/text@1']['output'];
       readonly isActive: CodecTypes['pg/bool@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -337,6 +338,7 @@ export type FieldInputTypes = {
       readonly customBillingIntervalUnit: 'day' | 'week' | 'month' | 'year' | null;
       readonly isFreeTrial: CodecTypes['pg/bool@1']['input'];
       readonly nextBillingDate: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly billingDay: CodecTypes['pg/int4@1']['input'] | null;
       readonly currency: CodecTypes['pg/text@1']['input'];
       readonly isActive: CodecTypes['pg/bool@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -394,6 +396,7 @@ export type StorageColumnTypes = {
     };
     readonly subscription: {
       readonly billingCycle: 'weekly' | 'monthly' | 'yearly' | 'custom';
+      readonly billingDay: CodecTypes['pg/int4@1']['output'] | null;
       readonly category: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly currency: CodecTypes['pg/text@1']['output'];
@@ -461,6 +464,7 @@ export type StorageColumnInputTypes = {
     };
     readonly subscription: {
       readonly billingCycle: 'weekly' | 'monthly' | 'yearly' | 'custom';
+      readonly billingDay: CodecTypes['pg/int4@1']['input'] | null;
       readonly category: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly currency: CodecTypes['pg/text@1']['input'];
@@ -541,6 +545,7 @@ export namespace Models {
     customBillingIntervalUnit: 'day' | 'week' | 'month' | 'year' | null;
     isFreeTrial: CodecTypes['pg/bool@1']['output'];
     nextBillingDate: CodecTypes['pg/timestamptz-string@1']['output'];
+    billingDay: CodecTypes['pg/int4@1']['output'] | null;
     currency: CodecTypes['pg/text@1']['output'];
     isActive: CodecTypes['pg/bool@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -764,6 +769,11 @@ type ContractBase = Omit<
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-string@1';
                   readonly nullable: false;
+                };
+                readonly billingDay: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
                 };
                 readonly currency: {
                   readonly nativeType: 'text';
@@ -1209,6 +1219,10 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-string@1';
                 };
               };
+              readonly billingDay: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly currency: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1262,6 +1276,7 @@ type ContractBase = Omit<
                 };
                 readonly isFreeTrial: { readonly column: 'isFreeTrial' };
                 readonly nextBillingDate: { readonly column: 'nextBillingDate' };
+                readonly billingDay: { readonly column: 'billingDay' };
                 readonly currency: { readonly column: 'currency' };
                 readonly isActive: { readonly column: 'isActive' };
                 readonly createdAt: { readonly column: 'createdAt' };

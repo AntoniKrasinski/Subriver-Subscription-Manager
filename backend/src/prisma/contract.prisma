@@ -45,6 +45,7 @@ model Subscription {
   customBillingIntervalUnit CustomBillingIntervalUnit?
   isFreeTrial          Boolean                @default(false)
   nextBillingDate      TimestamptzString
+  billingDay           Int?
   currency             String
   isActive             Boolean                @default(true)
   createdAt            TimestamptzString      @default(now())

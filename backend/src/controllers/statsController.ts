@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { db } from "../prisma/db.ts";
 import { currencyExchange } from "../utils/currencyExchange.ts";
+import { addMonths } from "../utils/updateNextBlillingDate.ts";
 
 export const getSubscriptionsStats = async (req: Request, res: Response) => {
   const currentDate = new Date();
@@ -35,7 +36,8 @@ export const getSubscriptionsStats = async (req: Request, res: Response) => {
   //
   let thisMonthSpending = subscriptionsWithUserCurrency.reduce(
     (total, subscription) => {
-      const billingDate = new Date(subscription.nextBillingDate);
+      let billingDate = new Date(subscription.nextBillingDate);
+      const billingDay = subscription.billingDay ?? billingDate.getUTCDate();
 
       if (subscription.billingCycle === "custom") {
         const interval = subscription.customBillingInterval!;
@@ -52,10 +54,10 @@ export const getSubscriptionsStats = async (req: Request, res: Response) => {
               billingDate.setDate(billingDate.getDate() + interval * 7);
               break;
             case "month":
-              billingDate.setMonth(billingDate.getMonth() + interval);
+              billingDate = addMonths(billingDate, interval, billingDay);
               break;
             case "year":
-              billingDate.setFullYear(billingDate.getFullYear() + interval);
+              billingDate = addMonths(billingDate, interval * 12, billingDay);
               break;
           }
         };

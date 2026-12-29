@@ -32,6 +32,7 @@ const createModel = (model: string) => {
     calls.push({ model, method, filter, data });
 
   return {
+    create: async (data: unknown) => record("create", undefined, data),
     first: async (filter: unknown) => {
       record("first", filter);
       return firstRows[model] ?? null;

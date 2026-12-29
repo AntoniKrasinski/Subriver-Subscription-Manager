@@ -215,6 +215,14 @@ export const editSubscription = async (
     nextBillingDate,
   } = req.body;
 
+  // The form always sends the date, so the original billing day is only
+  // reset when the date or the billing cycle really changed.
+  const isScheduleUnchanged =
+    subscription.nextBillingDate.slice(0, 10) === nextBillingDate &&
+    subscription.billingCycle === billingCycle &&
+    (billingCycle !== "custom" ||
+      subscription.customBillingIntervalUnit === customBillingIntervalUnit);
+
   await db.orm.public.Subscription.where({
     id: req.params.id,
   }).update({
@@ -229,6 +237,7 @@ export const editSubscription = async (
     isActive,
     isFreeTrial,
     nextBillingDate,
+    billingDay: isScheduleUnchanged ? subscription.billingDay : null,
   });
 
   const updatedSubscription = await db.orm.public.Subscription.where({
