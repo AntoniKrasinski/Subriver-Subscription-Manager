@@ -21,7 +21,7 @@ export const validate =
         const field = issue.path.join(".");
         return res
           .status(400)
-          .json({ error: field ? `${field}: ${issue.message}` : issue.message });
+          .json({ error: issue.message, field });
       }
 
       // req.query is read-only in Express 5, so only the body is replaced.
