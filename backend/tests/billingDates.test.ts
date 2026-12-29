@@ -106,6 +106,33 @@ describe("billSubscription", () => {
 
     expect(day(next)).toBe(expected);
   });
+
+  test("the first payment after a free trial ends the trial", async () => {
+    setToday("2026-03-10");
+
+    const next = await billSubscription(
+      subscription({ isFreeTrial: true, nextBillingDate: "2026-03-10" }),
+    );
+
+    expect(billedDays()).toEqual(["2026-03-10"]);
+    expect(day(next)).toBe("2026-04-10");
+    expect(writes().at(-1)).toMatchObject({
+      model: "Subscription",
+      method: "update",
+      data: { isFreeTrial: false },
+    });
+  });
+
+  test("an ongoing free trial is not billed or changed", async () => {
+    setToday("2026-03-09");
+
+    const next = await billSubscription(
+      subscription({ isFreeTrial: true, nextBillingDate: "2026-03-10" }),
+    );
+
+    expect(next).toBe("2026-03-10");
+    expect(writes()).toEqual([]);
+  });
 });
 
 describe("editSubscription", () => {

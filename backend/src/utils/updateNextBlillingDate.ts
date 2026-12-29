@@ -127,6 +127,7 @@ export const billSubscription = async (subscription: BillableSubscription) => {
     await tx.orm.public.Subscription.where({ id: subscription.id }).update({
       nextBillingDate: billingDate,
       billingDay,
+      isFreeTrial: false,
     });
   });
 
