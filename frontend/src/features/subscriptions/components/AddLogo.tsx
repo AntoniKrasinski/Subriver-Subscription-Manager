@@ -33,7 +33,7 @@ const AddLogo = ({ name, showImage, setShowImage }: LogoProps) => {
         className="w-16 h-16 bg-[#2E2E2E]"
         src={
           debouncedName && showImage
-            ? `http://localhost:3000/subscriptions/logo/${debouncedName}`
+            ? `${import.meta.env.VITE_BACKEND}/subscriptions/logo/${debouncedName}`
             : defaultImage
         }
       />

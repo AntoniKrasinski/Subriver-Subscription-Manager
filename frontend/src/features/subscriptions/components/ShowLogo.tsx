@@ -11,7 +11,7 @@ const ShowLogo = ({ name, showImage }: Props) => {
       className="w-14 h-14 bg-[#2E2E2E]"
       src={
         showImage
-          ? `http://localhost:3000/subscriptions/logo/${name}`
+          ? `${import.meta.env.VITE_BACKEND}/subscriptions/logo/${name}`
           : defaultImage
       }
     />
