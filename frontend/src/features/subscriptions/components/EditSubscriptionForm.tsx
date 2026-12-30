@@ -1,18 +1,16 @@
-import type { Dispatch, SetStateAction } from "react";
 import type { Subscription } from "../../../types/api";
 import { useUpdateSubscription } from "../api/updateSubscription";
 import SubscriptionForm from "./SubscriptionForm";
 
 const EditSubscriptionForm = ({
   subscription,
-  setIsOpen,
+  onClose,
 }: {
   subscription: Subscription;
-  setIsOpen: Dispatch<SetStateAction<boolean>>;
+  onClose: () => void;
 }) => {
-  const closeForm = () => setIsOpen(false);
   const editSubscriptionMutation = useUpdateSubscription({
-    onSuccess: closeForm,
+    onSuccess: onClose,
   });
 
   return (
@@ -40,7 +38,7 @@ const EditSubscriptionForm = ({
           data,
         })
       }
-      onClose={closeForm}
+      onClose={onClose}
     />
   );
 };

@@ -1,5 +1,4 @@
 import { ChevronsUpDown } from "lucide-react";
-import EditSubscriptionButton from "./EditSubscriptionButton";
 import ShowLogo from "./ShowLogo";
 import { getDaysUntil } from "../../../utils/getDaysUntl";
 import type { SortBy, Subscription } from "../../../types/api";
@@ -9,6 +8,7 @@ type Props = {
   subscriptions: Subscription[];
   sortBy: SortBy;
   onSort: (column: SortBy) => void;
+  onEdit: (subscription: Subscription) => void;
   onDelete: (id: string, title: string) => void;
 };
 
@@ -36,6 +36,7 @@ const DesktopSubscriptionsTable = ({
   subscriptions,
   sortBy,
   onSort,
+  onEdit,
   onDelete,
 }: Props) => {
   return (
@@ -121,7 +122,13 @@ const DesktopSubscriptionsTable = ({
 
               <td className="px-3">
                 <div className="flex items-center justify-end gap-2">
-                  <EditSubscriptionButton subscription={subscription} />
+                  <button
+                    type="button"
+                    onClick={() => onEdit(subscription)}
+                    className="softButton min-h-9 px-4 text-base"
+                  >
+                    Edit
+                  </button>
 
                   <button
                     type="button"

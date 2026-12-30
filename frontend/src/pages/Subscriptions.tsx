@@ -1,9 +1,12 @@
+import { useState } from "react";
 import ProtectedRoute from "../components/layouts/ProtectedRoute";
 import AppLayout from "../components/layouts/AppLayout";
 import SubscriptionsList from "../features/subscriptions/components/SubscriptionsList";
-import AddSubscriptionButton from "../features/subscriptions/components/AddSubscriptionButton";
+import AddSubscriptionForm from "../features/subscriptions/components/AddSubscriptionForm";
 
 const Subscriptions = () => {
+  const [isAddFormOpen, setIsAddFormOpen] = useState(false);
+
   return (
     <ProtectedRoute>
       <AppLayout>
@@ -12,11 +15,21 @@ const Subscriptions = () => {
             <h1>Subscriptions</h1>
             <p>Add and edit your subscriptions</p>
           </div>
-          <AddSubscriptionButton />
+          <button
+            type="button"
+            className="bigButton"
+            onClick={() => setIsAddFormOpen(true)}
+          >
+            Add Subscription
+          </button>
         </div>
         <div className="flex min-h-0 flex-1 flex-col">
           <SubscriptionsList />
         </div>
+
+        {isAddFormOpen && (
+          <AddSubscriptionForm onClose={() => setIsAddFormOpen(false)} />
+        )}
       </AppLayout>
     </ProtectedRoute>
   );

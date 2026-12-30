@@ -1,15 +1,9 @@
-import type { Dispatch, SetStateAction } from "react";
 import { useAddSubscription } from "../api/addSubscription";
 import { usePreferences } from "../../settings/api/GetPreferences";
 import SubscriptionForm from "./SubscriptionForm";
 
-const AddSubscriptionForm = ({
-  setIsOpen,
-}: {
-  setIsOpen: Dispatch<SetStateAction<boolean>>;
-}) => {
-  const closeForm = () => setIsOpen(false);
-  const addSubscriptionMutation = useAddSubscription({ onSuccess: closeForm });
+const AddSubscriptionForm = ({ onClose }: { onClose: () => void }) => {
+  const addSubscriptionMutation = useAddSubscription({ onSuccess: onClose });
   const userPreferences = usePreferences();
 
   if (userPreferences.isLoading) return null;
@@ -31,7 +25,7 @@ const AddSubscriptionForm = ({
         nextBillingDate: "",
       }}
       onSubmit={(values) => addSubscriptionMutation.mutate(values)}
-      onClose={closeForm}
+      onClose={onClose}
     />
   );
 };

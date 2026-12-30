@@ -1,6 +1,5 @@
 
 import { ArrowDown, ArrowUp } from "lucide-react";
-import EditSubscriptionButton from "./EditSubscriptionButton";
 import ShowLogo from "./ShowLogo";
 import { getDaysUntil } from "../../../utils/getDaysUntl";
 import type { SortBy, SortOrder, Subscription } from "../../../types/api";
@@ -12,6 +11,7 @@ type Props = {
   sortOrder: SortOrder;
   onSortByChange: (value: SortBy) => void;
   onSortOrderChange: (value: SortOrder) => void;
+  onEdit: (subscription: Subscription) => void;
   onDelete: (id: string, title: string) => void;
 };
 
@@ -39,6 +39,7 @@ const MobileSubscriptionsList = ({
   sortOrder,
   onSortByChange,
   onSortOrderChange,
+  onEdit,
   onDelete,
 }: Props) => {
   return (
@@ -125,7 +126,13 @@ const MobileSubscriptionsList = ({
           </div>
 
           <div className="mt-3 flex gap-2 border-t border-border pt-3">
-            <EditSubscriptionButton subscription={subscription} />
+            <button
+              type="button"
+              onClick={() => onEdit(subscription)}
+              className="softButton min-h-10 flex-1"
+            >
+              Edit
+            </button>
 
             <button
               type="button"

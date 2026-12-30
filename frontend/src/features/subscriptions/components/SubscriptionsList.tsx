@@ -3,10 +3,11 @@ import { useState } from "react";
 import { useDeleteSubscription } from "../api/deleteSubscription";
 import { useGetSortedSubscriptions } from "../api/getSortedSubscriptions";
 import { useConfirmModal } from "../../../hooks/useConfirmModal";
-import type { SortBy, SortOrder } from "../../../types/api";
+import type { SortBy, SortOrder, Subscription } from "../../../types/api";
 
 import MobileSubscriptionsList from "./MobileSubscriptionsList";
 import DesktopSubscriptionsTable from "./DesktopSubscriptionsTable";
+import EditSubscriptionForm from "./EditSubscriptionForm";
 
 const SubscriptionsList = () => {
   const { confirmModal } = useConfirmModal();
@@ -14,6 +15,8 @@ const SubscriptionsList = () => {
 
   const [sortBy, setSortBy] = useState<SortBy>("name");
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
+  const [editedSubscription, setEditedSubscription] =
+    useState<Subscription | null>(null);
 
   const {
     data: userSubscriptions,
@@ -52,6 +55,7 @@ const SubscriptionsList = () => {
             sortOrder={sortOrder}
             onSortByChange={setSortBy}
             onSortOrderChange={setSortOrder}
+            onEdit={setEditedSubscription}
             onDelete={handleDelete}
           />
 
@@ -59,9 +63,17 @@ const SubscriptionsList = () => {
             subscriptions={userSubscriptions}
             sortBy={sortBy}
             onSort={handleSort}
+            onEdit={setEditedSubscription}
             onDelete={handleDelete}
           />
         </>
+      )}
+
+      {editedSubscription && (
+        <EditSubscriptionForm
+          subscription={editedSubscription}
+          onClose={() => setEditedSubscription(null)}
+        />
       )}
     </div>
   );
