@@ -14,7 +14,7 @@ export const useUpdateSubscription = ({
     mutationFn: updateSubscription,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions });
-      toast.success("Subscription successfullu updated");
+      toast.success("Subscription successfully updated.");
       onSuccess?.();
     },
   });

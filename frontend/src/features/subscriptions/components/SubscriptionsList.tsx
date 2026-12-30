@@ -33,7 +33,7 @@ const SubscriptionsList = () => {
   const handleDelete = (id: string, title: string) => {
     confirmModal(
       () => deleteMutation.mutate(id),
-      `Are you sure to delete subscription "${title}"?`,
+      `Are you sure you want to delete subscription "${title}"?`,
     );
   };
 

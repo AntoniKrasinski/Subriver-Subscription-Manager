@@ -198,7 +198,7 @@ export const deleteSubscription = async (
 
   res
     .status(200)
-    .json({ status: "success", message: "Subscription successfully  removed" });
+    .json({ status: "success", message: "Subscription successfully removed" });
 };
 
 export const editSubscription = async (

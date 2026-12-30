@@ -5,7 +5,7 @@ export interface SmallCardProps {
   data: string;
   unit?: string;
   subTitle: string;
-  children?: React.ReactNode; // ikona
+  children?: React.ReactNode; // icon
   iconClassName?: string;
   className?: string;
 }

@@ -98,7 +98,7 @@ const AddSubscriptionForm = ({
             </div>
 
             <div className="formField">
-              <label htmlFor="currency">Waluta</label>
+              <label htmlFor="currency">Currency</label>
               <select id="currency" {...register("currency")}>
                 <option value="pln">PLN</option>
                 <option value="usd">USD</option>
@@ -112,9 +112,9 @@ const AddSubscriptionForm = ({
             <div className="formField">
               <label htmlFor="billingCycle">Billing cycle</label>
               <select id="billingCycle"  {...register("billingCycle")} required>
-                <option value="weekly">Tygodniowo</option>
-                <option value="monthly">Miesięcznie</option>
-                <option value="yearly">Rocznie</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+                <option value="yearly">Yearly</option>
                 <option value="custom">Custom</option>
               </select>
             </div>
@@ -173,7 +173,7 @@ const AddSubscriptionForm = ({
                 Free Trial
               </label>
               <p className="text-xs text-muted mt-1">
-                Subskrypcja posiada okres próbny
+                This subscription has a free trial
               </p>
             </div>
 
@@ -188,8 +188,8 @@ const AddSubscriptionForm = ({
           <div className="formField">
             <label htmlFor="nextBillingDate">
               {isFreeTrial
-                ? "Koniec okresu próbnego"
-                : "Data następnej płatności"}
+                ? "Trial end date"
+                : "Next payment date"}
             </label>
             <input
               id="nextBillingDate"
@@ -206,7 +206,7 @@ const AddSubscriptionForm = ({
             type="button"
             onClick={() => setIsOpen(false)}
           >
-            Anuluj
+            Cancel
           </button>
 
           <button
@@ -215,8 +215,8 @@ const AddSubscriptionForm = ({
             className="bigButton"
           >
             {addSubscriptionMutation.isPending
-              ? "Dodawanie..."
-              : "Dodaj subskrypcję"}
+              ? "Adding..."
+              : "Add subscription"}
           </button>
         </div>
       </form>

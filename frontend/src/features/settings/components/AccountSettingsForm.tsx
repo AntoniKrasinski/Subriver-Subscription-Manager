@@ -59,13 +59,13 @@ const AccountSettingsForm = () => {
                 onClick={() =>
                   confirmModal(
                     () => deleteAccountMutation.mutate(),
-                    "Are you sure to delete your accont?",
+                    "Are you sure you want to delete your account?",
                     true,
                     user.data?.name,
                   )
                 }
               >
-                Delate
+                Delete
               </button>
             </div>
           </section>{" "}

@@ -9,7 +9,7 @@ export const useDeleteSubscription = () => {
     mutationFn: deleteSubscription,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.subscriptions })
-      toast.success("Subscription successfullu delated")  
+      toast.success("Subscription successfully deleted.")  
     
     }
       

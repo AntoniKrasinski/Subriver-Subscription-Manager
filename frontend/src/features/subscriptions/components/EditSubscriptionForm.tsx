@@ -51,7 +51,7 @@ const EditSubscriptionForm = ({
   return (
     <ModalLayout onClick={() => setIsOpen(false)}>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-semibold">Edytuj subskrypcję</h2>
+        <h2 className="text-xl font-semibold">Edit Subscription</h2>
       </div>
 
       <form
@@ -66,12 +66,12 @@ const EditSubscriptionForm = ({
         <section className="flex flex-col gap-4">
           <div className="flex items-end gap-4">
             <div className="formField flex-1 min-w-0">
-              <label htmlFor="title">Nazwa subskrypcji</label>
+              <label htmlFor="title">Subscription Name</label>
               <input
                 id="title"
                 type="text"
                 {...register("title")}
-                placeholder="np. Netflix"
+                placeholder="e.g. Netflix"
                 required
               />
             </div>
@@ -87,7 +87,7 @@ const EditSubscriptionForm = ({
 
           <div className="grid grid-cols-[1fr_120px] gap-3">
             <div className="formField">
-              <label htmlFor="price">Cena</label>
+              <label htmlFor="price">Price</label>
               <input
                 id="price"
                 type="number"
@@ -100,7 +100,7 @@ const EditSubscriptionForm = ({
             </div>
 
             <div className="formField">
-              <label htmlFor="currency">Waluta</label>
+              <label htmlFor="currency">Currency</label>
               <select id="currency" {...register("currency")}>
                 <option value="pln">PLN</option>
                 <option value="usd">USD</option>
@@ -112,17 +112,17 @@ const EditSubscriptionForm = ({
         <section className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-3">
             <div className="formField">
-              <label htmlFor="billingCycle">Cykl rozliczeniowy</label>
+              <label htmlFor="billingCycle">Billing cycle</label>
               <select id="billingCycle" {...register("billingCycle")}>
-                <option value="weekly">Tygodniowo</option>
-                <option value="monthly">Miesięcznie</option>
-                <option value="yearly">Rocznie</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+                <option value="yearly">Yearly</option>
                 <option value="custom">Custom</option>
               </select>
             </div>
 
             <div className="formField">
-              <label htmlFor="category">Kategoria</label>
+              <label htmlFor="category">Category</label>
               <select id="category" {...register("category")} required>
                 <option value="" disabled>
                   Select a category
@@ -178,7 +178,7 @@ const EditSubscriptionForm = ({
                 Free Trial
               </label>
               <p className="text-xs text-muted mt-1">
-                Subskrypcja posiada okres próbny
+                This subscription has a free trial
               </p>
             </div>
 
@@ -193,8 +193,8 @@ const EditSubscriptionForm = ({
           <div className="formField">
             <label htmlFor="nextBillingDate">
               {isFreeTrial
-                ? "Koniec okresu próbnego"
-                : "Data następnej płatności"}
+                ? "Trial end date"
+                : "Next payment date"}
             </label>
             <input
               id="nextBillingDate"
@@ -211,7 +211,7 @@ const EditSubscriptionForm = ({
             type="button"
             onClick={() => setIsOpen(false)}
           >
-            Anuluj
+            Cancel
           </button>
 
           <button
@@ -220,8 +220,8 @@ const EditSubscriptionForm = ({
             className="bigButton"
           >
             {editSubscriptionMutation.isPending
-              ? "Zapisywanie..."
-              : "Zapisz zmiany"}
+              ? "Saving..."
+              : "Save changes"}
           </button>
         </div>
       </form>

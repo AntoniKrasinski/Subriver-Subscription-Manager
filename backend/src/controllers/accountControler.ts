@@ -21,7 +21,7 @@ export const deleteAccount = async (req: Request, res: Response) => {
     });
   } catch (error) {
     return res.status(500).json({
-      error: "Failed to delate account.",
+      error: "Failed to delete account.",
     });
   }
 };
