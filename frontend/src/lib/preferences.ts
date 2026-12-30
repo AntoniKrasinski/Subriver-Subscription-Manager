@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { queryKeys } from "../../../lib/TanStackConfig/queryKeys";
-import { api } from "../../../lib/apiClient";
-import type { UserPreferences } from "../../../types/api";
+import { queryKeys } from "./TanStackConfig/queryKeys";
+import { api } from "./apiClient";
+import type { UserPreferences } from "../types/api";
 
 export const usePreferences = () => {
   return useQuery({

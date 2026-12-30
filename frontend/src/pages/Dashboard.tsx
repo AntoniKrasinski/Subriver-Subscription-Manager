@@ -5,7 +5,7 @@ import AppLayout from "../components/layouts/AppLayout.tsx";
 import SmallCard from "../components/UI/SmallCard.tsx";
 import Card from "../components/UI/Card.tsx";
 import { useGetSubscriptionsStats } from "../features/subscriptions/api/getSubscriptionsStats.ts";
-import { usePreferences } from "../features/settings/api/GetPreferences.ts";
+import { usePreferences } from "../lib/preferences.ts";
 import Skeleton from "../components/UI/Skeleton.tsx";
 import Error from "../components/UI/Error.tsx";
 import UpcomingPaymentsList from "../features/subscriptions/components/UpcomingPaymentsList.tsx";

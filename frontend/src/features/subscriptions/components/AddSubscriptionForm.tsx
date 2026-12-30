@@ -1,5 +1,5 @@
 import { useAddSubscription } from "../api/addSubscription";
-import { usePreferences } from "../../settings/api/GetPreferences";
+import { usePreferences } from "../../../lib/preferences";
 import SubscriptionForm from "./SubscriptionForm";
 
 const AddSubscriptionForm = ({ onClose }: { onClose: () => void }) => {

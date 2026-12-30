@@ -1,4 +1,4 @@
-import { useDeleteAccount } from "../api/DeleteAccount";
+import { useDeleteAccount } from "../api/deleteAccount";
 import { useNavigate } from "react-router";
 import { useConfirmModal } from "../../../hooks/useConfirmModal";
 import { useUser } from "../../../lib/auth";

@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import ModalLayout from "../../../components/layouts/ModalLayout";
-import { useChangeName } from "../api/ChangeName";
+import { useChangeName } from "../api/changeName";
 
 const ChangeNameModal = ({
   closeModal,

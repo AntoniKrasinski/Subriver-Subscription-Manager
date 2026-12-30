@@ -1,6 +1,6 @@
-import { useEditPreferences } from "../api/EditPreferences";
+import { useEditPreferences } from "../api/editPreferences";
 import { useForm, type SubmitHandler } from "react-hook-form";
-import { usePreferences } from "../api/GetPreferences";
+import { usePreferences } from "../../../lib/preferences";
 
 interface FormFields {
   currency: "pln" | "usd";

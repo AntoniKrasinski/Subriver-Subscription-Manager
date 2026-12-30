@@ -4,7 +4,7 @@ import { subscriptionCategories } from "../../../lib/subscriptionCategories";
 import Toggle from "../../../components/common/Toogle";
 import Card from "../../../components/UI/Card";
 import { useGetSubscriptionsCategoriesStats } from "../api/getSubscriptionsStats";
-import { usePreferences } from "../../settings/api/GetPreferences";
+import { usePreferences } from "../../../lib/preferences";
 
 const CardChartSpendingByCategirues = () => {
   const [monthlyYearlyToggle, setMonthlyYearlyToggle] = useState<"Mo" | "Yr">(
