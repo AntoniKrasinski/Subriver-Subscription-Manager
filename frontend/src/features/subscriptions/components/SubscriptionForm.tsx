@@ -1,11 +1,14 @@
 import { useForm, useWatch, type DefaultValues } from "react-hook-form";
-import type { CreateSubscription } from "../../../types/api";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  subscriptionSchema,
+  type SubscriptionFormValues,
+} from "../schemas/subscriptionSchema";
+import FieldError from "../../../components/UI/FieldError";
 import ModalLayout from "../../../components/layouts/ModalLayout";
 import AddLogo from "./AddLogo";
 import { subscriptionCategories } from "../../../lib/subscriptionCategories";
 import { yearsFromToday } from "../../../utils/yearsFromToday";
-
-type SubscriptionFormValues = CreateSubscription & { isFreeTrial: boolean };
 
 interface SubscriptionFormProps {
   heading: string;
@@ -26,8 +29,16 @@ const SubscriptionForm = ({
   onSubmit,
   onClose,
 }: SubscriptionFormProps) => {
-  const { control, register, handleSubmit, setValue } =
-    useForm<SubscriptionFormValues>({ defaultValues });
+  const {
+    control,
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<SubscriptionFormValues>({
+    defaultValues,
+    resolver: zodResolver(subscriptionSchema),
+  });
 
   const title = useWatch({ control, name: "title" });
   const showImage = useWatch({ control, name: "showImage" });
@@ -43,6 +54,7 @@ const SubscriptionForm = ({
       </div>
 
       <form
+        noValidate
         onSubmit={handleSubmit((values) => onSubmit(values))}
         className="flex flex-col gap-6"
       >
@@ -58,6 +70,7 @@ const SubscriptionForm = ({
                 maxLength={50}
                 required
               />
+              <FieldError message={errors.title?.message} />
             </div>
 
             <AddLogo
@@ -89,6 +102,7 @@ const SubscriptionForm = ({
                 placeholder="0.00"
                 required
               />
+              <FieldError message={errors.price?.message} />
             </div>
 
             <div className="formField">
@@ -125,6 +139,7 @@ const SubscriptionForm = ({
                   </option>
                 ))}
               </select>
+              <FieldError message={errors.category?.message} />
             </div>
           </div>
 
@@ -138,12 +153,13 @@ const SubscriptionForm = ({
                   min="1"
                   max={maxInterval}
                   {...register("customBillingInterval", {
-                    min: 1,
-                    max: maxInterval,
                     valueAsNumber: true,
+                    // Drops the value when the field is hidden again.
+                    shouldUnregister: true,
                   })}
                   required
                 />
+                <FieldError message={errors.customBillingInterval?.message} />
               </div>
 
               <div className="formField">
@@ -194,6 +210,7 @@ const SubscriptionForm = ({
               {...register("nextBillingDate")}
               required
             />
+            <FieldError message={errors.nextBillingDate?.message} />
           </div>
         </section>
 

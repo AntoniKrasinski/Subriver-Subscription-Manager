@@ -44,7 +44,7 @@ export const subscriptionSchema = z
       .date("Enter a valid date")
       .refine(
         (date) => date >= yearsFromToday(-2),
-        "Date can be at most 1 year in the past",
+        "Date can be at most 2 years in the past",
       )
       .refine(
         (date) => date <= yearsFromToday(10),

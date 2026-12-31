@@ -3,10 +3,18 @@ import { useLogin } from "../../../lib/auth";
 import type { LoginInput } from "../../../lib/auth";
 import { useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { loginSchema } from "../schemas/authSchemas";
+import FieldError from "../../../components/UI/FieldError";
 
 const Login = () => {
   const navigate = useNavigate();
-  const { register, handleSubmit } = useForm<LoginInput>({
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
       password: "",
@@ -19,6 +27,7 @@ const Login = () => {
     <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-8">
       <h1 className="mb-6">Sign in</h1>
       <form
+        noValidate
         onSubmit={handleSubmit((userData) => logining.mutate(userData))}
         className="flex flex-col gap-3"
       >
@@ -29,6 +38,7 @@ const Login = () => {
           {...register("email")}
           required
         />
+        <FieldError message={errors.email?.message} />
         <label htmlFor="password">Password</label>
         <input
           id="password"
@@ -36,6 +46,7 @@ const Login = () => {
           {...register("password")}
           required
         />
+        <FieldError message={errors.password?.message} />
         <button className="bigButton mt-3" type="submit" disabled={logining.isPending}>
           {logining.isPending ? "Signing in..." : "Sign in"}
         </button>
