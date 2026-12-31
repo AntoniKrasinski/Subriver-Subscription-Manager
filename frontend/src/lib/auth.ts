@@ -8,6 +8,7 @@ export const useRegister = ({ onSuccess }: { onSuccess?: () => void }) => {
   return useMutation({
     mutationFn: registerWithEmailAndPassword,
     onSuccess: (data) => {
+      queryClient.removeQueries();
       queryClient.setQueryData(queryKeys.user, data.user);
       onSuccess?.();
     },
@@ -19,6 +20,7 @@ export const useLogin = ({ onSuccess }: { onSuccess?: () => void }) => {
   return useMutation({
     mutationFn: loginWithEmailAndPassword,
     onSuccess: (data) => {
+      queryClient.removeQueries();
       queryClient.setQueryData(queryKeys.user, data.user);
       onSuccess?.();
     },
