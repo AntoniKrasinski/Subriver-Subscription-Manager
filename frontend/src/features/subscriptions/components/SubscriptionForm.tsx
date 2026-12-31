@@ -3,6 +3,7 @@ import type { CreateSubscription } from "../../../types/api";
 import ModalLayout from "../../../components/layouts/ModalLayout";
 import AddLogo from "./AddLogo";
 import { subscriptionCategories } from "../../../lib/subscriptionCategories";
+import { yearsFromToday } from "../../../utils/yearsFromToday";
 
 type SubscriptionFormValues = CreateSubscription & { isFreeTrial: boolean };
 
@@ -16,7 +17,6 @@ interface SubscriptionFormProps {
   onClose: () => void;
 }
 
-// Shared by AddSubscriptionForm and EditSubscriptionForm.
 const SubscriptionForm = ({
   heading,
   submitLabel,
@@ -33,6 +33,8 @@ const SubscriptionForm = ({
   const showImage = useWatch({ control, name: "showImage" });
   const isFreeTrial = useWatch({ control, name: "isFreeTrial" });
   const billingCycle = useWatch({ control, name: "billingCycle" });
+  const intervalUnit = useWatch({ control, name: "customBillingIntervalUnit" });
+  const maxInterval = intervalUnit === "year" ? 10 : 100;
 
   return (
     <ModalLayout onClick={onClose}>
@@ -53,6 +55,7 @@ const SubscriptionForm = ({
                 type="text"
                 {...register("title")}
                 placeholder="e.g. Netflix"
+                maxLength={50}
                 required
               />
             </div>
@@ -73,8 +76,16 @@ const SubscriptionForm = ({
                 id="price"
                 type="number"
                 min="0"
+                max="100000"
                 step="0.01"
                 {...register("price", { valueAsNumber: true })}
+                // Cuts everything after the second decimal place while typing.
+                onInput={(e) => {
+                  const [whole, decimals] = e.currentTarget.value.split(".");
+                  if (decimals?.length > 2) {
+                    e.currentTarget.value = `${whole}.${decimals.slice(0, 2)}`;
+                  }
+                }}
                 placeholder="0.00"
                 required
               />
@@ -125,10 +136,10 @@ const SubscriptionForm = ({
                   id="customBillingInterval"
                   type="number"
                   min="1"
-                  max="100"
+                  max={maxInterval}
                   {...register("customBillingInterval", {
                     min: 1,
-                    max: 100,
+                    max: maxInterval,
                     valueAsNumber: true,
                   })}
                   required
@@ -178,6 +189,8 @@ const SubscriptionForm = ({
             <input
               id="nextBillingDate"
               type="date"
+              min={yearsFromToday(-2)}
+              max={yearsFromToday(10)}
               {...register("nextBillingDate")}
               required
             />

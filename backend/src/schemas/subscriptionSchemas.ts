@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { yearsFromToday } from "../utils/yearsFromToday.ts";
 
 const categories = [
   "Entertainment",
@@ -14,19 +15,41 @@ const categories = [
 
 export const subscriptionSchema = z
   .object({
-    title: z.string().trim().min(1).max(100),
-    price: z.number().min(0),
+    title: z
+      .string()
+      .trim()
+      .min(1, "Subscription name is required")
+      .max(50, "Subscription name can be at most 50 characters long"),
+    price: z
+      .number("Enter a valid price")
+      .min(0, "Price can't be negative")
+      .max(100_000, "Price can be at most 100000"),
     showImage: z.boolean(),
     category: z.enum(categories),
     currency: z.enum(["pln", "usd"]),
     billingCycle: z.enum(["weekly", "monthly", "yearly", "custom"]),
-    customBillingInterval: z.number().int().min(1).max(100).nullish(),
+    customBillingInterval: z
+      .number()
+      .int("Billing interval must be a whole number")
+      .min(1, "Billing interval must be at least 1")
+      .max(100, "Billing interval can be at most 100")
+      .nullish(),
     customBillingIntervalUnit: z
       .enum(["day", "week", "month", "year"])
       .nullish(),
     isFreeTrial: z.boolean().optional(),
     isActive: z.boolean().optional(),
-    nextBillingDate: z.iso.date(),
+    // Every past payment is saved to the history, so the date can't be too old.
+    nextBillingDate: z.iso
+      .date("Enter a valid date")
+      .refine(
+        (date) => date >= yearsFromToday(-2),
+        "Date can be at most 1 year in the past",
+      )
+      .refine(
+        (date) => date <= yearsFromToday(10),
+        "Date can be at most 10 years in the future",
+      ),
   })
   .refine(
     (s) =>
@@ -34,6 +57,17 @@ export const subscriptionSchema = z
       (s.customBillingInterval && s.customBillingIntervalUnit),
     {
       message: "Custom billing cycle requires an interval and a unit.",
+      path: ["customBillingInterval"],
+    },
+  )
+  // Otherwise the next payment would be later than the latest allowed date.
+  .refine(
+    (s) =>
+      s.billingCycle !== "custom" ||
+      s.customBillingIntervalUnit !== "year" ||
+      s.customBillingInterval! <= 10,
+    {
+      message: "Billing interval can be at most 10 years",
       path: ["customBillingInterval"],
     },
   );

@@ -30,6 +30,7 @@ const Register = () => {
           id="name"
           type="text"
           {...register("name")}
+          maxLength={50}
           required
         />
         <label htmlFor="email">Email</label>
@@ -37,6 +38,7 @@ const Register = () => {
           id="email"
           type="email"
           {...register("email")}
+          maxLength={254}
           required
         />
         <label htmlFor="password">Password</label>
@@ -44,6 +46,7 @@ const Register = () => {
           id="password"
           type="password"
           {...register("password")}
+          minLength={8}
           required
         />
         <button className="bigButton mt-3" type="submit" disabled={registerMutation.isPending}>
