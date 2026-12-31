@@ -9,6 +9,7 @@ export interface Call {
   method: string;
   filter: unknown;
   data?: unknown;
+  orderBy?: string;
 }
 
 export const calls: Call[] = [];
@@ -27,9 +28,44 @@ export const resetDb = () => {
 export const writes = () =>
   calls.filter((c) => !["first", "all"].includes(c.method));
 
+// Turns `(row) => row.createdAt.desc()` into "createdAt desc".
+const readOrderBy = (select: (row: any) => string) =>
+  select(
+    new Proxy(
+      {},
+      {
+        get: (_, column) => ({
+          asc: () => `${String(column)} asc`,
+          desc: () => `${String(column)} desc`,
+        }),
+      },
+    ),
+  );
+
 const createModel = (model: string) => {
-  const record = (method: string, filter: unknown, data?: unknown) =>
-    calls.push({ model, method, filter, data });
+  const record = (
+    method: string,
+    filter: unknown,
+    data?: unknown,
+    orderBy?: string,
+  ) => calls.push({ model, method, filter, data, orderBy });
+
+  const createQuery = (filter: unknown, orderBy?: string) => ({
+    orderBy: (select: (row: any) => string) =>
+      createQuery(filter, readOrderBy(select)),
+    first: async () => {
+      record("first", filter, undefined, orderBy);
+      return firstRows[model] ?? null;
+    },
+    all: async () => {
+      record("all", filter, undefined, orderBy);
+      return [];
+    },
+    update: async (data: unknown) => record("update", filter, data),
+    updateAll: async (data: unknown) => record("updateAll", filter, data),
+    delete: async () => record("delete", filter),
+    deleteAll: async () => record("deleteAll", filter),
+  });
 
   return {
     create: async (data: unknown) => record("create", undefined, data),
@@ -37,20 +73,7 @@ const createModel = (model: string) => {
       record("first", filter);
       return firstRows[model] ?? null;
     },
-    where: (filter: unknown) => ({
-      first: async () => {
-        record("first", filter);
-        return firstRows[model] ?? null;
-      },
-      all: async () => {
-        record("all", filter);
-        return [];
-      },
-      update: async (data: unknown) => record("update", filter, data),
-      updateAll: async (data: unknown) => record("updateAll", filter, data),
-      delete: async () => record("delete", filter),
-      deleteAll: async () => record("deleteAll", filter),
-    }),
+    where: (filter: unknown) => createQuery(filter),
   };
 };
 
@@ -62,6 +85,7 @@ const orm = {
     SubscriptionsHistory: createModel("SubscriptionsHistory"),
     UserPreferences: createModel("UserPreferences"),
     Notification: createModel("Notification"),
+    CurrencyExchanges: createModel("CurrencyExchanges"),
   },
 };
 

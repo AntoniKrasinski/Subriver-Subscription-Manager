@@ -1,4 +1,3 @@
-import type { Subscription } from "../types/db";
 import axios from "axios";
 import { db } from "../prisma/db";
 import type { Char } from "@prisma/orm-postgres/target/codec-types";
@@ -16,35 +15,45 @@ interface NbpExchangeRate {
   mid: number;
 }
 
+// Returns how many PLN one unit of the currency costs.
 const getExchangeRate = async (currency: string) => {
-  const today = new Date();
-  // Store currency data to reduce dependency on third-party APIs.
+  if (currency === "pln") return 1;
+
+  // Sorted by createdAt, because on weekends NBP returns Friday's rate again
+  // and several rows can share the same effectiveDate.
   const cachedCurrency = await db.orm.public.CurrencyExchanges.where({
     currency,
   })
-    .orderBy((p) => p.effectiveDate.desc())
+    .orderBy((p) => p.createdAt.desc())
     .first();
 
+  // This ensures each currency is updated at most once per day.
   if (
-    cachedCurrency?.createdAt &&
-    new Date(cachedCurrency.createdAt).toDateString() === today.toDateString() // This ensures each currency is updated at most once per day.
+    cachedCurrency &&
+    new Date(cachedCurrency.createdAt).toDateString() ===
+      new Date().toDateString()
   ) {
     return cachedCurrency.rate;
   }
 
-  const response = await axios.get<NbpExchangeRateResponse>(
-    `https://api.nbp.pl/api/exchangerates/rates/a/${currency}/`,
-  );
+  try {
+    const response = await axios.get<NbpExchangeRateResponse>(
+      `https://api.nbp.pl/api/exchangerates/rates/a/${currency}/`,
+    );
 
-  const { mid: rate, effectiveDate } = response.data.rates[0];
+    const { mid: rate, effectiveDate } = response.data.rates[0];
 
-  await db.orm.public.CurrencyExchanges.create({
-    currency,
-    effectiveDate,
-    rate,
-  });
+    await db.orm.public.CurrencyExchanges.create({
+      currency,
+      effectiveDate,
+      rate,
+    });
 
-  return rate;
+    return rate;
+  } catch (error) {
+    if (cachedCurrency) return cachedCurrency.rate;
+    throw error;
+  }
 };
 
 export const currencyExchange = async <
@@ -61,33 +70,30 @@ export const currencyExchange = async <
     userId,
   }).first();
 
-  const targetCurrency = preferences?.currency as string;
+  const targetCurrency = preferences?.currency ?? "pln";
 
-  const result = await Promise.all(
-    subscriptions.map(async (subscription) => {
-      if (subscription.currency === targetCurrency) {
-        return subscription;
-      }
+  if (subscriptions.every((s) => s.currency === targetCurrency)) {
+    return subscriptions;
+  }
 
-      const subscriptionCurrencyToPln =
-        subscription.price *
-        (subscription.currency === "pln"
-          ? 1
-          : await getExchangeRate(subscription.currency));
+  const currencies = new Set([
+    targetCurrency,
+    ...subscriptions.map((s) => s.currency),
+  ]);
+  const rates = new Map<string, number>();
+  for (const currency of currencies) {
+    rates.set(currency, await getExchangeRate(currency));
+  }
 
-      const plnToTargetCurrency =
-        subscriptionCurrencyToPln *
-        (targetCurrency === "pln"
-          ? 1
-          : 1 / (await getExchangeRate(targetCurrency)));
+  return subscriptions.map((subscription) => {
+    if (subscription.currency === targetCurrency) return subscription;
 
-      return {
-        ...subscription,
-        price: plnToTargetCurrency,
-        currency: targetCurrency,
-      };
-    }),
-  );
+    const priceInPln = subscription.price * rates.get(subscription.currency)!;
 
-  return result;
+    return {
+      ...subscription,
+      price: priceInPln / rates.get(targetCurrency)!,
+      currency: targetCurrency,
+    };
+  });
 };
