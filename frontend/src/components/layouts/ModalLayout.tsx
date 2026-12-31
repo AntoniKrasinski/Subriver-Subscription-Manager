@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 
 const ModalLayout = ({
   children,
@@ -7,9 +7,16 @@ const ModalLayout = ({
   children: React.ReactNode;
   onClick: () => void;
 }) => {
+  const pressedBackdrop = useRef(false);
+
   return (
     <div
-      onClick={onClick}
+      onMouseDown={(e) => {
+        pressedBackdrop.current = e.target === e.currentTarget;
+      }}
+      onClick={() => {
+        if (pressedBackdrop.current) onClick();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/20 p-3 backdrop-blur-sm sm:p-6"
     >
       <div
