@@ -61,6 +61,7 @@ const orm = {
     Subscription: createModel("Subscription"),
     SubscriptionsHistory: createModel("SubscriptionsHistory"),
     UserPreferences: createModel("UserPreferences"),
+    Notification: createModel("Notification"),
   },
 };
 

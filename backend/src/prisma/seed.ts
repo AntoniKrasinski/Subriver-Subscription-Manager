@@ -41,6 +41,7 @@ if (existingUser) {
     await tx.orm.public.UserPreferences.where({ userId }).deleteAll();
     await tx.orm.public.SubscriptionsHistory.where({ userId }).deleteAll();
     await tx.orm.public.Subscription.where({ userId }).deleteAll();
+    await tx.orm.public.Notification.where({ userId }).deleteAll();
     await tx.orm.public.User.where({ id: userId }).delete();
   });
 }
@@ -58,6 +59,13 @@ await db.orm.public.UserPreferences.create({
   currency: "pln",
   timezone: "Europe/Warsaw",
   monthlyBudget: 400,
+});
+
+await db.orm.public.Notification.create({
+  userId: user.id,
+  message:
+    "Welcome to SubRiver! Add your first subscription to start tracking your spending.",
+  link: "/subscriptions",
 });
 
 for (const subscription of subscriptions) {

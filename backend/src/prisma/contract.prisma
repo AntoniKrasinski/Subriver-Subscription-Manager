@@ -1,5 +1,6 @@
 // use prisma-8
-//  `npx prisma contract emit`.
+// npx prisma contract emit
+// npx prisma db update
 model User {
   id           Char(36)          @id(map: "User_pkey") @default(uuid())
   createdAt    TimestamptzString @default(now())
@@ -91,4 +92,13 @@ model CurrencyExchanges {
   rate          Float
   effectiveDate TimestamptzString
   createdAt     TimestamptzString @default(now())
+}
+
+model Notification {
+  id        Char(36)          @id @default(uuid())
+  userId    Char(36)
+  message   String
+  link      String?
+  isRead    Boolean           @default(false)
+  createdAt TimestamptzString @default(now())
 }

@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'cbd16fe19b3d8e7474b8a2af2b52d2d0792437bf018fe546785d43792e373734'>;
+  StorageHashBase<'e8160c4b826b4e13d28e64f51207f5ceeb416b18e95c9da42ff4f520624314dd'>;
 export type ExecutionHash =
-  ExecutionHashBase<'ec16d72bbe697cfe4effb11316cd1112ce14e58e70681c51a3be4db129c65a00'>;
+  ExecutionHashBase<'e374e2316c7113969a96ebec0d464e75b83a42da6abc14834aae13fa5b9628d1'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -249,6 +249,14 @@ export type FieldOutputTypes = {
       readonly effectiveDate: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly Notification: {
+      readonly id: Char<36>;
+      readonly userId: Char<36>;
+      readonly message: CodecTypes['pg/text@1']['output'];
+      readonly link: CodecTypes['pg/text@1']['output'] | null;
+      readonly isRead: CodecTypes['pg/bool@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
     readonly RefreshToken: {
       readonly id: Char<36>;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -315,6 +323,14 @@ export type FieldInputTypes = {
       readonly currency: CodecTypes['pg/text@1']['input'];
       readonly rate: CodecTypes['pg/float8@1']['input'];
       readonly effectiveDate: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly Notification: {
+      readonly id: CodecTypes['sql/char@1']['input'];
+      readonly userId: CodecTypes['sql/char@1']['input'];
+      readonly message: CodecTypes['pg/text@1']['input'];
+      readonly link: CodecTypes['pg/text@1']['input'] | null;
+      readonly isRead: CodecTypes['pg/bool@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
     readonly RefreshToken: {
@@ -385,6 +401,14 @@ export type StorageColumnTypes = {
       readonly id: Char<36>;
       readonly rate: CodecTypes['pg/float8@1']['output'];
     };
+    readonly notification: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly id: Char<36>;
+      readonly isRead: CodecTypes['pg/bool@1']['output'];
+      readonly link: CodecTypes['pg/text@1']['output'] | null;
+      readonly message: CodecTypes['pg/text@1']['output'];
+      readonly userId: Char<36>;
+    };
     readonly refreshToken: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly expiresAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -452,6 +476,14 @@ export type StorageColumnInputTypes = {
       readonly effectiveDate: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly id: CodecTypes['sql/char@1']['input'];
       readonly rate: CodecTypes['pg/float8@1']['input'];
+    };
+    readonly notification: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly id: CodecTypes['sql/char@1']['input'];
+      readonly isRead: CodecTypes['pg/bool@1']['input'];
+      readonly link: CodecTypes['pg/text@1']['input'] | null;
+      readonly message: CodecTypes['pg/text@1']['input'];
+      readonly userId: CodecTypes['sql/char@1']['input'];
     };
     readonly refreshToken: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -586,6 +618,15 @@ export namespace Models {
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
     readonly [RelationKeys]?: never;
   };
+  export type public_Notification = {
+    id: Char<36>;
+    userId: Char<36>;
+    message: CodecTypes['pg/text@1']['output'];
+    link: CodecTypes['pg/text@1']['output'] | null;
+    isRead: CodecTypes['pg/bool@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    readonly [RelationKeys]?: never;
+  };
 }
 
 export declare const models: {
@@ -596,6 +637,7 @@ export declare const models: {
     SubscriptionsHistory: Models.public_SubscriptionsHistory;
     UserPreferences: Models.public_UserPreferences;
     CurrencyExchanges: Models.public_CurrencyExchanges;
+    Notification: Models.public_Notification;
   };
 };
 
@@ -651,6 +693,51 @@ type ContractBase = Omit<
                 readonly columns: readonly ['id'];
                 readonly name: 'CurrencyExchanges_pkey';
               };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly notification: {
+              columns: {
+                readonly id: {
+                  readonly nativeType: 'character';
+                  readonly codecId: 'sql/char@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 36 };
+                };
+                readonly userId: {
+                  readonly nativeType: 'character';
+                  readonly codecId: 'sql/char@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 36 };
+                };
+                readonly message: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly link: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly isRead: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [];
@@ -1045,6 +1132,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'CurrencyExchanges';
     };
+    readonly notification: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Notification';
+    };
   };
   readonly domain: {
     readonly namespaces: {
@@ -1092,6 +1183,58 @@ type ContractBase = Omit<
                 readonly currency: { readonly column: 'currency' };
                 readonly rate: { readonly column: 'rate' };
                 readonly effectiveDate: { readonly column: 'effectiveDate' };
+                readonly createdAt: { readonly column: 'createdAt' };
+              };
+            };
+          };
+          readonly Notification: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/char@1';
+                  readonly typeParams: { readonly length: 36 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/char@1';
+                  readonly typeParams: { readonly length: 36 };
+                };
+              };
+              readonly message: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly link: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isRead: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'notification';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly userId: { readonly column: 'userId' };
+                readonly message: { readonly column: 'message' };
+                readonly link: { readonly column: 'link' };
+                readonly isRead: { readonly column: 'isRead' };
                 readonly createdAt: { readonly column: 'createdAt' };
               };
             };
@@ -1546,6 +1689,14 @@ type ContractBase = Omit<
           readonly ref: {
             readonly namespace: 'public';
             readonly table: 'currencyExchanges';
+            readonly column: 'id';
+          };
+          readonly onCreate: { readonly kind: 'generator'; readonly id: 'uuidv4' };
+        },
+        {
+          readonly ref: {
+            readonly namespace: 'public';
+            readonly table: 'notification';
             readonly column: 'id';
           };
           readonly onCreate: { readonly kind: 'generator'; readonly id: 'uuidv4' };

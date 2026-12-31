@@ -4,6 +4,7 @@ import subscriptionRoutes from "./routes/subscriptionRouter.ts";
 import preferencesRoutes from "./routes/preferencesRouter.ts";
 import statsRoutes from "./routes/statsRouter.ts";
 import accountRoutes from "./routes/accountRouter.ts";
+import notificationsRoutes from "./routes/notificationsRouter.ts";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import { errorHandlerMiddleware } from "./middleware/errorHandlerMiddleware.ts";
@@ -28,6 +29,7 @@ app.use("/subscriptions", subscriptionRoutes);
 app.use("/preferences", preferencesRoutes);
 app.use("/stats", statsRoutes);
 app.use("/account", accountRoutes);
+app.use("/notifications", notificationsRoutes);
 
 //Global error handling
 app.use((req, res) => {

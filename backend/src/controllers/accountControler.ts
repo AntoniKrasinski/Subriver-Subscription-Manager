@@ -10,6 +10,7 @@ export const deleteAccount = async (req: Request, res: Response) => {
       await tx.orm.public.UserPreferences.where({ userId }).deleteAll();
       await tx.orm.public.SubscriptionsHistory.where({ userId }).deleteAll();
       await tx.orm.public.Subscription.where({ userId }).deleteAll();
+      await tx.orm.public.Notification.where({ userId }).deleteAll();
       await tx.orm.public.User.where({ id: userId }).delete();
     });
 

@@ -99,3 +99,11 @@ export interface SubscriptionsCategoriesStats {
     }
   >;
 }
+
+export interface Notification {
+  id: string;
+  message: string;
+  link: string | null;
+  isRead: boolean;
+  createdAt: string;
+}

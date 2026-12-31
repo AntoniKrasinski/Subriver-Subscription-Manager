@@ -39,6 +39,12 @@ export const register = async (req: Request, res: Response) => {
         currency: "pln",
         timezone: "Europe/Warsaw",
       });
+      await tx.orm.public.Notification.create({
+        userId: user.id,
+        message:
+          "Welcome to SubRiver! Add your first subscription to start tracking your spending.",
+        link: "/subscriptions",
+      });
       return user;
     });
 

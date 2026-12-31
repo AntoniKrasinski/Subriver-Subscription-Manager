@@ -44,6 +44,7 @@ describe("deleteAccount", () => {
       ["UserPreferences", { userId: USER_A.id }],
       ["SubscriptionsHistory", { userId: USER_A.id }],
       ["Subscription", { userId: USER_A.id }],
+      ["Notification", { userId: USER_A.id }],
       ["User", { id: USER_A.id }],
     ]);
   });

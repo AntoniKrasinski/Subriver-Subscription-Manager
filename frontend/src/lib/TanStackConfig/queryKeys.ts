@@ -9,4 +9,5 @@ export const queryKeys = {
   ] as const,
   statistics: ["statistics"] as const,
   preferences: ["preferences"] as const,
+  notifications: ["notifications"] as const,
 };
