@@ -3,13 +3,13 @@ import { useUser } from "../../lib/auth";
 import { Navigate } from "react-router";
 
 const AuthLayout = ({ children }: { children: React.ReactNode }) => {
-  const { data, isLoading } = useUser();
+  const { data, isLoading, isError } = useUser();
 
   if (isLoading) {
     return <div className="flex min-h-dvh items-center justify-center p-4">...loading</div>;
   }
 
-  if (data) {
+  if (data && !isError) {
     return <Navigate to={"/dashboard"} />;
   }
 
