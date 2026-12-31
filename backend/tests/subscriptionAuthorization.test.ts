@@ -85,24 +85,30 @@ describe("editSubscription", () => {
     setFirstRow("Subscription", subscriptionOfA);
     const res = createRes();
 
-    await editSubscription(request(USER_A, { title: "Netflix" }), res);
+    await editSubscription(request(USER_A, { title: "Netflix", nextBillingDate }), res);
 
     expect(res.status).toHaveBeenCalledWith(200);
-    expect(writes()).toHaveLength(1);
-    expect(writes()[0]).toMatchObject({
-      model: "Subscription",
-      method: "update",
-      filter: { id: SUBSCRIPTION_ID },
-    });
+    expect(writes()).toMatchObject([
+      {
+        model: "SubscriptionsHistory",
+        method: "deleteAll",
+        filter: { subscriptionId: SUBSCRIPTION_ID },
+      },
+      {
+        model: "Subscription",
+        method: "update",
+        filter: { id: SUBSCRIPTION_ID },
+      },
+    ]);
   });
 
   test("user A cannot move their subscription to user B", async () => {
     setFirstRow("Subscription", subscriptionOfA);
     const res = createRes();
 
-    await editSubscription(request(USER_A, { userId: USER_B.id }), res);
+    await editSubscription(request(USER_A, { userId: USER_B.id, nextBillingDate }), res);
 
-    expect(writes()[0].data).not.toHaveProperty("userId");
+    expect(writes().at(-1)!.data).not.toHaveProperty("userId");
   });
 
   test("returns 404 and updates nothing when the subscription doesn't exist", async () => {

@@ -42,6 +42,19 @@ const readOrderBy = (select: (row: any) => string) =>
     ),
   );
 
+// Turns `(row) => row.price.gte(5)` into { price: { gte: 5 } }.
+const readCondition = (select: (row: any) => object) =>
+  select(
+    new Proxy(
+      {},
+      {
+        get: (_, column) => ({
+          gte: (value: unknown) => ({ [column]: { gte: value } }),
+        }),
+      },
+    ),
+  );
+
 const createModel = (model: string) => {
   const record = (
     method: string,
@@ -50,7 +63,9 @@ const createModel = (model: string) => {
     orderBy?: string,
   ) => calls.push({ model, method, filter, data, orderBy });
 
-  const createQuery = (filter: unknown, orderBy?: string) => ({
+  const createQuery = (filter: object, orderBy?: string) => ({
+    where: (select: (row: any) => object) =>
+      createQuery({ ...filter, ...readCondition(select) }, orderBy),
     orderBy: (select: (row: any) => string) =>
       createQuery(filter, readOrderBy(select)),
     first: async () => {
@@ -73,7 +88,7 @@ const createModel = (model: string) => {
       record("first", filter);
       return firstRows[model] ?? null;
     },
-    where: (filter: unknown) => createQuery(filter),
+    where: (filter: object) => createQuery(filter),
   };
 };
 

@@ -145,7 +145,7 @@ describe("editSubscription", () => {
       { user: USER_A, params: { id: "x" }, body } as any,
       createRes(),
     );
-    return writes()[0].data;
+    return writes().find((c) => c.model === "Subscription")!.data;
   };
 
   test("keeps the billing day when the schedule doesn't change", async () => {
@@ -164,5 +164,19 @@ describe("editSubscription", () => {
     expect(
       await edit({ billingCycle: "yearly", nextBillingDate: "2999-02-28" }),
     ).toMatchObject({ billingDay: null });
+  });
+
+  test("removes only the payments that will be billed again", async () => {
+    await edit({ billingCycle: "monthly", nextBillingDate: "2026-03-10" });
+
+    // The history has to be cleaned before the new date is saved and billed.
+    expect(writes()[0]).toMatchObject({
+      model: "SubscriptionsHistory",
+      method: "deleteAll",
+      filter: {
+        subscriptionId: "x",
+        billingDate: { gte: "2026-03-10T00:00:00.000Z" },
+      },
+    });
   });
 });

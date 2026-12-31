@@ -241,21 +241,31 @@ export const editSubscription = async (
     (billingCycle !== "custom" ||
       subscription.customBillingIntervalUnit === customBillingIntervalUnit);
 
-  await db.orm.public.Subscription.where({
-    id: req.params.id,
-  }).update({
-    title,
-    showImage,
-    price,
-    billingCycle,
-    customBillingInterval,
-    customBillingIntervalUnit,
-    category,
-    currency,
-    isActive,
-    isFreeTrial,
-    nextBillingDate,
-    billingDay: isScheduleUnchanged ? subscription.billingDay : null,
+  await db.transaction(async (tx) => {
+    // billSubscription saves every payment since nextBillingDate again, so the
+    // ones already in the history are removed first to avoid duplicates.
+    await tx.orm.public.SubscriptionsHistory.where({
+      subscriptionId: req.params.id,
+    })
+      .where((h) => h.billingDate.gte(new Date(nextBillingDate).toISOString()))
+      .deleteAll();
+
+    await tx.orm.public.Subscription.where({
+      id: req.params.id,
+    }).update({
+      title,
+      showImage,
+      price,
+      billingCycle,
+      customBillingInterval,
+      customBillingIntervalUnit,
+      category,
+      currency,
+      isActive,
+      isFreeTrial,
+      nextBillingDate,
+      billingDay: isScheduleUnchanged ? subscription.billingDay : null,
+    });
   });
 
   const updatedSubscription = await db.orm.public.Subscription.where({
