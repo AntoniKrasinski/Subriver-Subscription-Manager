@@ -8,13 +8,22 @@ import {
 } from "../controllers/authController";
 import { authMiddleware } from "../middleware/authMiddleware";
 import { validate } from "../middleware/validateMiddleware";
+import {
+  loginLimiter,
+  registerLimiter,
+} from "../middleware/rateLimitMiddleware";
 import { registerSchema, loginSchema } from "../schemas/authSchemas";
 
 const router = e.Router();
 
-router.post("/register", validate({ body: registerSchema }), register);
+router.post(
+  "/register",
+  registerLimiter,
+  validate({ body: registerSchema }),
+  register,
+);
 
-router.post("/login", validate({ body: loginSchema }), login);
+router.post("/login", loginLimiter, validate({ body: loginSchema }), login);
 
 router.post("/logout",authMiddleware, logout);
 

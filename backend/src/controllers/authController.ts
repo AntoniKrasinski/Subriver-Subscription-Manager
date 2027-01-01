@@ -71,13 +71,21 @@ export const register = async (req: Request, res: Response) => {
 export const login = async (req: Request, res: Response) => {
   const { email, password } = req.body;
   const user = await db.orm.public.User.where({ email: email }).first();
-  if (!user) {
-    return res.status(401).json({ error: "Invalid email or password." });
+
+  const leftAttempts = req.rateLimit?.remaining;
+  let loginErrorMessage = "Invalid email or password.";
+  if (leftAttempts !== undefined && leftAttempts <= 3) {
+    loginErrorMessage += ` ${leftAttempts === 0 ? "No" : leftAttempts} ${leftAttempts === 1 ? "attempt" : "attempts"} left.`;
   }
+
+  if (!user) {
+    return res.status(401).json({ error: loginErrorMessage });
+  }
+
   const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
 
   if (!isPasswordValid) {
-    return res.status(401).json({ error: "Invalid email or password." });
+    return res.status(401).json({ error: loginErrorMessage });
   }
 
   generateJWT(user.id, res);
