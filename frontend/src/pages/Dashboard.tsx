@@ -68,7 +68,7 @@ const Dashboard = () => {
                 <TrendingUp size={18} />
               </SmallCard>
             </div>
-            <div className="grid min-h-0 grid-cols-1 gap-4 lg:grid-cols-12 md:gap-6">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 md:gap-6">
               <Card
                 title="Upcoming payments"
                 action={
@@ -83,7 +83,6 @@ const Dashboard = () => {
               >
                 <UpcomingPaymentsList />
               </Card>
-
               <CardChartSpendingByCategirues />
             </div>
           </>

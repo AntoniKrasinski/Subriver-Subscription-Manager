@@ -2,7 +2,6 @@ import React from "react";
 import Navigation from "../UI/Navigation";
 import Header from "../UI/Header";
 import Logo from "../UI/Logo";
-import LogOutButton from "../../features/auth/components/UI/LogOutButton";
 
 const AppLayout = ({ children }: { children: React.ReactNode }) => {
   return (
@@ -12,7 +11,6 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
           <Logo />
           <Navigation />
         </div>
-        <LogOutButton />
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <div className="shrink-0">
